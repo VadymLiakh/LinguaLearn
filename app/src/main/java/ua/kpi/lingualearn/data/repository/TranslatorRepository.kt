@@ -5,6 +5,7 @@ import retrofit2.HttpException
 import ua.kpi.lingualearn.data.local.SavedWordDao
 import ua.kpi.lingualearn.data.local.SavedWordEntity
 import ua.kpi.lingualearn.data.remote.DictionaryEntry
+import ua.kpi.lingualearn.data.remote.MyMemoryResponse
 import ua.kpi.lingualearn.data.remote.NetworkModule
 import ua.kpi.lingualearn.domain.Leitner
 
