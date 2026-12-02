@@ -1,0 +1,26 @@
+# Розгортання сервера разом з PostgreSQL.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: lingualearn
+      POSTGRES_USER: lingua
+      POSTGRES_PASSWORD: lingua_pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+  server:
+    build: .
+    depends_on:
+      - db
+    environment:
+      PORT: 8080
+      DB_URL: jdbc:postgresql://db:5432/lingualearn
+      DB_USER: lingua
+      DB_PASSWORD: lingua_pass
+      JWT_SECRET: change-me-in-production
+    ports:
+      - "8080:8080"
+volumes:
+  pgdata:

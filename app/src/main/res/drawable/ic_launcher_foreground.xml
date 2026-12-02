@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Спрощена "хмарка діалогу" з літерою A -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M30,32h48a6,6 0,0 1,6 6v26a6,6 0,0 1,-6 6H50l-12,10v-10h-8a6,6 0,0 1,-6 -6V38a6,6 0,0 1,6 -6z"/>
+    <path android:fillColor="#3949AB"
+        android:pathData="M54,38l10,26h-5l-2,-6h-6l-2,6h-5zM52.5,54h4l-2,-7z"/>
+</vector>

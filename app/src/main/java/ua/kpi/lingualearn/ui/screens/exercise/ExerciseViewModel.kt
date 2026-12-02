@@ -1,0 +1,173 @@
+package ua.kpi.lingualearn.ui.screens.exercise
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import ua.kpi.lingualearn.data.prefs.SettingsStore
+import ua.kpi.lingualearn.data.repository.CourseRepository
+import ua.kpi.lingualearn.data.repository.ProgressRepository
+import ua.kpi.lingualearn.data.repository.TranslatorRepository
+import ua.kpi.lingualearn.data.repository.toStudyWord
+import ua.kpi.lingualearn.domain.Exercise
+import ua.kpi.lingualearn.domain.ExerciseGenerator
+import ua.kpi.lingualearn.domain.StudyWord
+import ua.kpi.lingualearn.speech.TtsManager
+import ua.kpi.lingualearn.shared.TextMatch
+
+data class Feedback(val correct: Boolean, val correctAnswer: String, val note: String? = null)
+
+data class ExerciseUiState(
+    val loading: Boolean = true,
+    val title: String = "",
+    val exercises: List<Exercise> = emptyList(),
+    val index: Int = 0,
+    val selected: Int? = null,
+    val typed: String = "",
+    val feedback: Feedback? = null,
+    val correctCount: Int = 0,
+    val skipped: Int = 0,
+    val finished: Boolean = false,
+    val xpEarned: Int = 0,
+    val empty: Boolean = false,
+) {
+    val current: Exercise? get() = exercises.getOrNull(index)
+    val answeredTotal: Int get() = exercises.size - skipped
+    val progress: Float get() = if (exercises.isEmpty()) 0f else (index + if (feedback != null) 1 else 0).toFloat() / exercises.size
+}
+
+/**
+ * Логіка сесії вправ: генерація, перевірка відповідей, підрахунок результату,
+ * збереження прогресу та запуск синхронізації.
+ */
+class ExerciseViewModel(
+    handle: SavedStateHandle,
+    private val courses: CourseRepository,
+    private val progress: ProgressRepository,
+    private val translator: TranslatorRepository,
+    private val settings: SettingsStore,
+    private val tts: TtsManager,
+    private val generator: ExerciseGenerator = ExerciseGenerator(),
+) : ViewModel() {
+
+    private val mode: String = handle["mode"] ?: "lesson"
+    private val id: Long = handle["id"] ?: 0L
+
+    private val _state = MutableStateFlow(ExerciseUiState())
+    val state: StateFlow<ExerciseUiState> = _state
+
+    private var courseCode = "en"
+    private var startedAt = System.currentTimeMillis()
+    private val answers = mutableMapOf<Long, Boolean>()
+
+    init { load() }
+
+    fun load() = viewModelScope.launch {
+        _state.value = ExerciseUiState()
+        answers.clear()
+        startedAt = System.currentTimeMillis()
+        courseCode = settings.current().courseCode
+        val (title, words, pool) = if (mode == "review") {
+            val saved = translator.dueForReview(10).map { w ->
+                // Термін вправи завжди іноземною мовою, переклад — українською.
+                val sw = w.toStudyWord()
+                if (w.sourceLang == "uk") sw.copy(term = w.translation, translation = w.term, lang = w.targetLang) else sw
+            }
+            Triple("Повторення слів", saved, saved + courses.wordsOfCourse(courseCode).map { it.toStudyWord(courseCode) })
+        } else {
+            val lesson = courses.lesson(id)
+            courseCode = lesson?.courseCode ?: courseCode
+            val words = courses.words(id).map { it.toStudyWord(courseCode) }
+            Triple(lesson?.title ?: "Урок", words, courses.wordsOfCourse(courseCode).map { it.toStudyWord(courseCode) })
+        }
+        val exercises = generator.generate(words, pool, count = if (mode == "review") minOf(10, words.size * 2) else 10)
+        _state.value = ExerciseUiState(loading = false, title = title, exercises = exercises, empty = exercises.isEmpty())
+        speakIfListening()
+    }
+
+    fun speak(word: StudyWord) { tts.speak(word.term, word.lang) }
+
+    fun select(option: Int) {
+        val s = _state.value
+        if (s.feedback != null) return
+        val (correctIndex, answer) = when (val e = s.current) {
+            is Exercise.ChooseTranslation -> e.correctIndex to e.options[e.correctIndex]
+            is Exercise.ChooseTerm -> e.correctIndex to e.options[e.correctIndex]
+            is Exercise.Listening -> e.correctIndex to e.options[e.correctIndex]
+            else -> return
+        }
+        _state.update { it.copy(selected = option) }
+        finishAnswer(option == correctIndex, answer)
+    }
+
+    fun onTyped(text: String) = _state.update { it.copy(typed = text) }
+
+    fun submitTyped() {
+        val s = _state.value
+        val e = s.current as? Exercise.TypeTranslation ?: return
+        if (s.feedback != null || s.typed.isBlank()) return
+        val ok = TextMatch.isAccepted(s.typed, e.word.translation)
+        finishAnswer(ok, e.word.translation)
+    }
+
+    /** Результат розпізнавання мовлення для вправи «Вимова». */
+    fun onSpeech(hypotheses: List<String>) {
+        val s = _state.value
+        val e = s.current as? Exercise.Speaking ?: return
+        if (s.feedback != null) return
+        val score = TextMatch.pronunciationScore(hypotheses, e.word.term)
+        val heard = hypotheses.firstOrNull().orEmpty()
+        finishAnswer(score >= 0.8, e.word.term, note = "Розпізнано: «$heard» (${(score * 100).toInt()}%)")
+    }
+
+    /** Пропуск вправи (наприклад, якщо на пристрої немає розпізнавання мовлення) — не впливає на результат. */
+    fun skip() {
+        _state.update { it.copy(skipped = it.skipped + 1) }
+        next()
+    }
+
+    private fun finishAnswer(correct: Boolean, correctAnswer: String, note: String? = null) {
+        val word = _state.value.current?.word ?: return
+        answers[word.id] = (answers[word.id] ?: true) && correct
+        _state.update {
+            it.copy(
+                feedback = Feedback(correct, correctAnswer, note),
+                correctCount = it.correctCount + if (correct) 1 else 0,
+            )
+        }
+    }
+
+    fun next() {
+        val s = _state.value
+        if (s.index + 1 >= s.exercises.size) {
+            finishSession()
+        } else {
+            _state.update { it.copy(index = it.index + 1, selected = null, typed = "", feedback = null) }
+            speakIfListening()
+        }
+    }
+
+    private fun speakIfListening() {
+        (_state.value.current as? Exercise.Listening)?.let { speak(it.word) }
+    }
+
+    private fun finishSession() = viewModelScope.launch {
+        val s = _state.value
+        val duration = ((System.currentTimeMillis() - startedAt) / 1000).toInt()
+        val xp = progress.saveResult(
+            lessonId = if (mode == "lesson") id else null,
+            courseCode = courseCode,
+            type = if (mode == "lesson") "LESSON" else "REVIEW",
+            correct = s.correctCount,
+            total = s.answeredTotal,
+            durationSec = duration,
+        )
+        if (mode == "lesson") progress.updateWordProgress(answers)
+        else translator.applyReview(answers.mapKeys { -it.key })
+        _state.update { it.copy(finished = true, xpEarned = xp, feedback = null) }
+        if (settings.current().session != null) progress.sync(courseCode)
+    }
+}

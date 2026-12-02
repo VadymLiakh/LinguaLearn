@@ -1,0 +1,50 @@
+package ua.kpi.lingualearn
+
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import ua.kpi.lingualearn.data.local.AppDatabase
+import ua.kpi.lingualearn.data.prefs.SettingsStore
+import ua.kpi.lingualearn.data.remote.NetworkModule
+import ua.kpi.lingualearn.data.repository.AuthRepository
+import ua.kpi.lingualearn.data.repository.CourseRepository
+import ua.kpi.lingualearn.data.repository.ProgressRepository
+import ua.kpi.lingualearn.data.repository.TranslatorRepository
+import ua.kpi.lingualearn.speech.TtsManager
+
+/**
+ * Контейнер залежностей (ручне впровадження залежностей).
+ * Створюється один раз в Application і надає репозиторії для ViewModel.
+ */
+class AppContainer(context: Context) {
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val database = AppDatabase.create(context)
+    val settings = SettingsStore(context)
+    val network = NetworkModule()
+    val tts = TtsManager(context)
+
+    val courses = CourseRepository(database.contentDao(), network)
+    val auth = AuthRepository(network, settings)
+    val progress = ProgressRepository(database.progressDao(), network)
+    val translator = TranslatorRepository(network, database.savedWordDao())
+
+    init {
+        // Тримаємо мережевий модуль і TTS у відповідності до налаштувань.
+        appScope.launch {
+            settings.settings.collect { s ->
+                network.serverUrl.set(s.serverUrl)
+                network.token.set(s.session?.token)
+                tts.speechRate = s.speechRate
+            }
+        }
+        appScope.launch {
+            courses.ensureSeeded()
+            courses.refresh()
+            val s = settings.current()
+            if (s.session != null) progress.sync(s.courseCode)
+        }
+    }
+}

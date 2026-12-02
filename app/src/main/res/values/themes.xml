@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.LinguaLearn" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FF3949AB</item>
+    </style>
+</resources>
