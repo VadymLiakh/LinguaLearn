@@ -113,14 +113,14 @@ fun StatsScreen(onProfile: () -> Unit) {
                 StatCard("рекордна серія", s.bestStreak.toString(), Icons.Filled.WorkspacePremium, Amber, Modifier.weight(1f))
             }
 
-            Card {
+            Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text("XP за останні 7 днів", style = MaterialTheme.typography.titleMedium)
                     XpBarChart(s.lastDays, Modifier.fillMaxWidth().height(180.dp).padding(top = 12.dp))
                 }
             }
 
-            Card {
+            Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Синхронізація з сервером", style = MaterialTheme.typography.titleMedium)
                     Text(

@@ -215,7 +215,7 @@ private fun LanguagePicker(selected: String, onSelect: (String) -> Unit, modifie
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
         OutlinedTextField(
-            value = "${flagOf(selected)} ${languageName(selected)}",
+            value = "${flagOf(selected)} ${selected.uppercase()}",
             onValueChange = {},
             readOnly = true,
             singleLine = true,

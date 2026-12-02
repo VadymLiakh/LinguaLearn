@@ -28,7 +28,7 @@ class TranslatorRepository(
         require(text.length <= 500) { "Текст задовгий (максимум 500 символів)" }
         val response = network.myMemoryApi.translate(text.trim(), "$from|$to")
         if (response.responseStatus != 200) error("Сервіс перекладу тимчасово недоступний")
-        decodeEntities(response.responseData.translatedText)
+        bestTranslation(response, to)
     }.let { r -> r.exceptionOrNull()?.let { Result.failure(IllegalStateException(describe(it), it)) } ?: r }
 
     /** Словникова стаття доступна лише для англійських слів (обмеження Free Dictionary API). */
@@ -81,6 +81,31 @@ class TranslatorRepository(
 
     private fun describe(e: Throwable): String =
         if (e is IllegalArgumentException) e.message.orEmpty() else network.describe(e)
+
+    /**
+     * MyMemory частково наповнюється користувачами, і головний варіант іноді виявляється
+     * текстом іншою мовою. Якщо він не відповідає алфавіту цільової мови,
+     * беремо найкращий варіант з поля matches, що йому відповідає.
+     */
+    private fun bestTranslation(response: MyMemoryResponse, to: String): String {
+        val main = decodeEntities(response.responseData.translatedText)
+        if (matchesScript(main, to)) return main
+        return response.matches
+            .map { decodeEntities(it.translation) }
+            .firstOrNull { it.isNotBlank() && matchesScript(it, to) }
+            ?: main
+    }
+
+    private fun matchesScript(text: String, lang: String): Boolean {
+        val letters = text.filter { it.isLetter() }
+        if (letters.isEmpty()) return true
+        val cyrillic = letters.count { Character.UnicodeBlock.of(it) == Character.UnicodeBlock.CYRILLIC }
+        val latin = letters.count { it in 'a'..'z' || it in 'A'..'Z' || it in '\u00C0'..'\u024F' }
+        return when (lang) {
+            "uk" -> cyrillic * 2 >= letters.length
+            else -> latin * 2 >= letters.length
+        }
+    }
 
     private fun decodeEntities(s: String) = s
         .replace("&#39;", "'").replace("&quot;", "\"").replace("&amp;", "&")

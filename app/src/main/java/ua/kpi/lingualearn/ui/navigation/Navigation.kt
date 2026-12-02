@@ -62,7 +62,7 @@ private data class TopLevel(val route: String, val label: String, val icon: Imag
 private val topLevel = listOf(
     TopLevel(Routes.HOME, "Головна", Icons.Filled.Home),
     TopLevel(Routes.LESSONS, "Уроки", Icons.Filled.School),
-    TopLevel(Routes.TRANSLATOR, "Перекладач", Icons.Filled.Translate),
+    TopLevel(Routes.TRANSLATOR, "Переклад", Icons.Filled.Translate),
     TopLevel(Routes.WORDS, "Словник", Icons.Filled.Bookmarks),
     TopLevel(Routes.STATS, "Прогрес", Icons.Filled.BarChart),
 )

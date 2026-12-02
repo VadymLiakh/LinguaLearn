@@ -2,6 +2,7 @@ package ua.kpi.lingualearn.data.remote
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -53,7 +54,7 @@ data class MyMemoryResponse(
 data class MyMemoryData(val translatedText: String, val match: Double = 0.0)
 
 @Serializable
-data class MyMemoryMatch(val translation: String = "", val quality: String? = null, val match: Double = 0.0)
+data class MyMemoryMatch(val translation: String = "", val quality: JsonElement? = null, val match: Double = 0.0)
 
 /** Free Dictionary API: https://dictionaryapi.dev — транскрипція, частини мови, визначення англійських слів. */
 interface DictionaryApi {
