@@ -1,0 +1,70 @@
+@startuml
+!include _style.iuml
+hide circle
+skinparam linetype ortho
+entity "courses" as C {
+  *code : TEXT <<PK>>
+  --
+  title : TEXT
+  nativeCode : TEXT
+  description : TEXT
+  lessonCount : INTEGER
+}
+entity "lessons" as L {
+  *id : INTEGER <<PK>>
+  --
+  courseCode : TEXT <<FK>>
+  orderIndex : INTEGER
+  title : TEXT
+  topic : TEXT
+  level : TEXT
+}
+entity "words" as W {
+  *id : INTEGER <<PK>>
+  --
+  lessonId : INTEGER <<FK>>
+  term : TEXT
+  translation : TEXT
+  transcription : TEXT
+  example : TEXT
+  level : TEXT
+}
+entity "word_progress" as WP {
+  *wordId : INTEGER <<PK, FK>>
+  --
+  correctCount : INTEGER
+  wrongCount : INTEGER
+  strength : INTEGER
+  lastSeenAt : INTEGER
+}
+entity "results" as R {
+  *clientId : TEXT <<PK>>
+  --
+  lessonId : INTEGER <<FK>>
+  courseCode : TEXT
+  exerciseType : TEXT
+  correct : INTEGER
+  total : INTEGER
+  xp : INTEGER
+  durationSec : INTEGER
+  timestamp : INTEGER
+  synced : INTEGER
+}
+entity "saved_words" as SW {
+  *id : INTEGER <<PK>>
+  --
+  term : TEXT
+  translation : TEXT
+  sourceLang : TEXT
+  targetLang : TEXT
+  transcription : TEXT
+  note : TEXT
+  createdAt : INTEGER
+  box : INTEGER
+  nextReviewAt : INTEGER
+}
+C ||--o{ L
+L ||--o{ W
+W ||--o| WP
+L |o--o{ R
+@enduml

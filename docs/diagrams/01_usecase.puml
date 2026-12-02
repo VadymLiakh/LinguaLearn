@@ -1,0 +1,44 @@
+@startuml
+!include _style.iuml
+left to right direction
+actor "Гість" as Guest
+actor "Зареєстрований\nкористувач" as User
+actor "Сервер LinguaLearn" as Server <<system>>
+actor "Зовнішні API\n(MyMemory, Dictionary)" as Ext <<system>>
+User -|> Guest
+
+rectangle "Мобільний застосунок LinguaLearn" {
+  usecase "Обрати мову курсу" as UC1
+  usecase "Переглянути уроки\nі слова" as UC2
+  usecase "Вивчати слова\nкартками" as UC3
+  usecase "Виконати вправи уроку" as UC4
+  usecase "Прослухати вимову\n(синтез мовлення)" as UC5
+  usecase "Перевірити вимову\n(розпізнавання мовлення)" as UC6
+  usecase "Пройти тест рівня" as UC7
+  usecase "Перекласти текст" as UC8
+  usecase "Зберегти слово\nв особистий словник" as UC9
+  usecase "Повторити слова\n(система Лейтнера)" as UC10
+  usecase "Переглянути статистику" as UC11
+  usecase "Зареєструватися /\nувійти" as UC12
+  usecase "Синхронізувати прогрес" as UC13
+  usecase "Налаштувати ціль,\nшвидкість, сервер" as UC14
+}
+Guest --> UC1
+Guest --> UC2
+Guest --> UC3
+Guest --> UC4
+Guest --> UC7
+Guest --> UC8
+Guest --> UC10
+Guest --> UC11
+Guest --> UC12
+Guest --> UC14
+User --> UC13
+UC4 ..> UC5 : <<include>>
+UC6 ..> UC4 : <<extend>>
+UC8 ..> UC5 : <<include>>
+UC9 ..> UC8 : <<extend>>
+UC8 --> Ext
+UC12 --> Server
+UC13 --> Server
+@enduml

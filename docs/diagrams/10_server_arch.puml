@@ -1,0 +1,60 @@
+@startuml
+!include _style.iuml
+hide empty members
+package "Ktor Application.module()" {
+  class "ContentNegotiation\n(kotlinx.serialization)" as CN
+  class "Authentication\n(JWT)" as AUTH
+  class "StatusPages\n(обробка помилок)" as SP
+  class "CallLogging, CORS" as LOG
+}
+package routes {
+  class authRoutes <<Route>> {
+    POST /api/auth/register
+    POST /api/auth/login
+    GET /api/me
+  }
+  class contentRoutes <<Route>> {
+    GET /api/courses
+    GET /api/courses/{code}/lessons
+    GET /api/lessons/{id}
+    GET /api/courses/{code}/placement
+  }
+  class progressRoutes <<Route>> {
+    POST /api/progress/sync
+    GET /api/progress/results
+    GET /api/progress/stats
+  }
+}
+package repository {
+  class UserRepository
+  class ContentRepository
+  class ProgressRepository
+}
+package security {
+  class JwtService {
+    +issue(userId): String
+    +verifier
+  }
+  class PasswordHasher {
+    +hash(p)
+    +verify(p, hash)
+  }
+}
+package db {
+  class DatabaseFactory {
+    +init(config): Database
+    -seedIfEmpty()
+  }
+  class "UsersTable, CoursesTable,\nLessonsTable, WordsTable,\nResultsTable" as Tables
+}
+authRoutes --> UserRepository
+authRoutes --> JwtService
+authRoutes --> PasswordHasher
+contentRoutes --> ContentRepository
+progressRoutes --> ProgressRepository
+UserRepository --> Tables
+ContentRepository --> Tables
+ProgressRepository --> Tables
+DatabaseFactory --> Tables
+AUTH ..> JwtService
+@enduml

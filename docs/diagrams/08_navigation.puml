@@ -1,0 +1,29 @@
+@startuml
+!include _style.iuml
+hide empty description
+state "Нижня панель навігації" as Bottom {
+  state "Головна" as Home
+  state "Уроки" as Lessons
+  state "Перекладач" as Tr
+  state "Словник" as Words
+  state "Прогрес" as Stats
+}
+[*] --> Home
+Home --> Lesson : «Продовжити» / урок
+Lessons --> Lesson : вибір уроку
+state "Урок\n(список / картки)" as Lesson
+state "Вправи\n(5 типів)" as Ex
+state "Результат сесії" as Res
+state "Тест рівня" as Pl
+state "Профіль і налаштування\n(вхід, реєстрація, сервер)" as Prof
+Lesson --> Ex : «Почати вправи»
+Ex --> Res : остання вправа
+Res --> Ex : «Пройти ще раз»
+Res --> Lesson : «Готово»
+Home --> Pl
+Home --> Ex : «Повторення слів»
+Words --> Ex : «Повторити»
+Home --> Prof
+Stats --> Prof
+Tr --> Words : «У словник»
+@enduml

@@ -1,0 +1,79 @@
+@startuml
+!include _style.iuml
+skinparam componentStyle rectangle
+
+package "Android-застосунок (app)" {
+  package "UI: Jetpack Compose" {
+    [Екрани (Composable)] as Screens
+    [Навігація\n(Navigation Compose)] as Nav
+    [Тема Material 3] as Theme
+  }
+  package "ViewModel (MVVM)" {
+    [HomeVM, LessonsVM,\nExerciseVM, TranslatorVM,\nStatsVM, ProfileVM, ...] as VMs
+  }
+  package "Domain" {
+    [ExerciseGenerator] as Gen
+    [Leitner] as Leit
+  }
+  package "Data" {
+    [CourseRepository] as CR
+    [ProgressRepository] as PR
+    [TranslatorRepository] as TR
+    [AuthRepository] as AR
+    [Room: AppDatabase\n(DAO)] as Room
+    [DataStore:\nSettingsStore] as DS
+    [Retrofit + OkHttp\n(NetworkModule)] as Net
+  }
+  package "Speech" {
+    [TtsManager\n(TextToSpeech)] as TTS
+    [SpeechInput\n(RecognizerIntent)] as STT
+  }
+}
+
+package "shared (Kotlin JVM)" {
+  [DTO, SeedData,\nStats, Placement, TextMatch] as Shared
+}
+
+package "Сервер (Ktor)" {
+  [Routes: auth, content,\nprogress] as Routes
+  [JWT + BCrypt] as Sec
+  [Repositories\n(Exposed)] as SRepo
+}
+database "H2 / PostgreSQL" as SDB
+database "SQLite\n(на пристрої)" as LDB
+cloud "MyMemory\nTranslation API" as MM
+cloud "Free Dictionary API" as FD
+cloud "Android Speech\nServices" as AS
+
+Screens --> VMs
+Nav --> Screens
+Screens ..> Theme
+Screens --> STT
+VMs --> CR
+VMs --> PR
+VMs --> TR
+VMs --> AR
+VMs --> TTS
+VMs --> Gen
+TR --> Leit
+CR --> Room
+PR --> Room
+TR --> Room
+AR --> DS
+CR --> Net
+PR --> Net
+TR --> Net
+AR --> Net
+Room --> LDB
+Net --> Routes : HTTP/JSON
+Net --> MM : HTTPS
+Net --> FD : HTTPS
+TTS --> AS
+STT --> AS
+Routes --> Sec
+Routes --> SRepo
+SRepo --> SDB
+CR ..> Shared
+PR ..> Shared
+Routes ..> Shared
+@enduml

@@ -1,0 +1,122 @@
+@startuml
+!include _style.iuml
+hide empty members
+skinparam classAttributeIconSize 0
+
+class AppContainer {
+  +database: AppDatabase
+  +settings: SettingsStore
+  +network: NetworkModule
+  +tts: TtsManager
+  +courses: CourseRepository
+  +progress: ProgressRepository
+  +translator: TranslatorRepository
+  +auth: AuthRepository
+}
+
+abstract class ViewModel
+class ExerciseViewModel {
+  -mode: String
+  -answers: Map<Long, Boolean>
+  +state: StateFlow<ExerciseUiState>
+  +select(option: Int)
+  +submitTyped()
+  +onSpeech(hypotheses: List<String>)
+  +next()
+  -finishSession()
+}
+class HomeViewModel {
+  +state: StateFlow<HomeState>
+  +selectCourse(code: String)
+}
+class TranslatorViewModel {
+  +state: StateFlow<TranslatorState>
+  +translate()
+  +save()
+  +swap()
+}
+class StatsViewModel {
+  +state: StateFlow<StatsState>
+  +sync()
+}
+ViewModel <|-- ExerciseViewModel
+ViewModel <|-- HomeViewModel
+ViewModel <|-- TranslatorViewModel
+ViewModel <|-- StatsViewModel
+
+class CourseRepository {
+  +observeCourses(): Flow<List<CourseEntity>>
+  +observeLessons(code): Flow<List<LessonEntity>>
+  +refresh(): Result<DataSource>
+  +ensureSeeded()
+  +placementQuestions(code)
+}
+class ProgressRepository {
+  +observeStats(): Flow<StatsDto>
+  +saveResult(...): Int
+  +updateWordProgress(answers)
+  +sync(course): Result<SyncReport>
+}
+class TranslatorRepository {
+  +translate(text, from, to): Result<String>
+  +lookup(word): Result<DictionaryInfo?>
+  +save(...)
+  +applyReview(answers)
+}
+class AuthRepository {
+  +login(email, password): Result<Session>
+  +register(name, email, password)
+  +logout()
+}
+
+class ExerciseGenerator {
+  +generate(words, pool, count): List<Exercise>
+}
+interface Exercise {
+  +word: StudyWord
+}
+class ChooseTranslation
+class ChooseTerm
+class TypeTranslation
+class Listening
+class Speaking
+Exercise <|.. ChooseTranslation
+Exercise <|.. ChooseTerm
+Exercise <|.. TypeTranslation
+Exercise <|.. Listening
+Exercise <|.. Speaking
+
+interface ContentDao
+interface ProgressDao
+interface SavedWordDao
+interface LinguaApi
+interface MyMemoryApi
+interface DictionaryApi
+class TtsManager {
+  +speak(text, lang): Boolean
+}
+
+ExerciseViewModel --> CourseRepository
+ExerciseViewModel --> ProgressRepository
+ExerciseViewModel --> TranslatorRepository
+ExerciseViewModel --> ExerciseGenerator
+ExerciseViewModel --> TtsManager
+HomeViewModel --> CourseRepository
+HomeViewModel --> ProgressRepository
+TranslatorViewModel --> TranslatorRepository
+StatsViewModel --> ProgressRepository
+ExerciseGenerator ..> Exercise : creates
+
+CourseRepository --> ContentDao
+CourseRepository --> LinguaApi
+ProgressRepository --> ProgressDao
+ProgressRepository --> LinguaApi
+TranslatorRepository --> SavedWordDao
+TranslatorRepository --> MyMemoryApi
+TranslatorRepository --> DictionaryApi
+AuthRepository --> LinguaApi
+AppContainer o-- CourseRepository
+AppContainer o-- ProgressRepository
+AppContainer o-- TranslatorRepository
+AppContainer o-- AuthRepository
+@enduml

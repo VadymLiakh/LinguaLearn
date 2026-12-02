@@ -1,0 +1,24 @@
+@startuml
+!include _style.iuml
+node "Смартфон / емулятор Android 7.0+" as Phone {
+  artifact "LinguaLearn.apk" as Apk
+  database "SQLite\nlingualearn.db" as Lite
+  component "TTS / Speech\nRecognizer" as Sp
+}
+node "Сервер (Docker host)" as Host {
+  node "Контейнер server\n(eclipse-temurin:17-jre)" {
+    artifact "lingualearn-server.jar\n(Ktor + Netty :8080)" as Jar
+  }
+  node "Контейнер db\n(postgres:16)" {
+    database "lingualearn" as PG
+  }
+}
+cloud "api.mymemory.translated.net" as MM
+cloud "api.dictionaryapi.dev" as FD
+Apk --> Lite
+Apk --> Sp
+Apk --> Jar : HTTP REST + JWT
+Jar --> PG : JDBC (HikariCP)
+Apk --> MM : HTTPS
+Apk --> FD : HTTPS
+@enduml

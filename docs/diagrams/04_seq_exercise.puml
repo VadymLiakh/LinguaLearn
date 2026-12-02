@@ -1,0 +1,37 @@
+@startuml
+!include _style.iuml
+autonumber
+actor Користувач as U
+participant "ExerciseScreen" as S
+participant "ExerciseViewModel" as VM
+participant "ProgressRepository" as PR
+participant "ProgressDao\n(Room)" as DAO
+participant "LinguaApi\n(Retrofit)" as API
+participant "Ktor-сервер" as SRV
+database "PostgreSQL / H2" as DB
+
+U -> S : натискає варіант відповіді
+S -> VM : select(option)
+VM -> VM : перевірка, оновлення StateFlow
+VM --> S : state (feedback)
+S --> U : «Правильно!» / правильна відповідь
+U -> S : «Завершити»
+S -> VM : next()
+VM -> PR : saveResult(lessonId, correct, total)
+PR -> DAO : insertResults(synced = false)
+PR -> DAO : upsertWordProgress()
+DAO --> S : Flow оновлює статистику
+alt користувач увійшов
+  VM -> PR : sync(course)
+  PR -> DAO : unsynced()
+  PR -> API : POST /api/progress/sync (JWT)
+  API -> SRV : HTTP JSON
+  SRV -> DB : INSERT (ігнорує дублікати clientId)
+  SRV --> API : {accepted, duplicates}
+  PR -> DAO : markSynced(ids)
+  PR -> API : GET /api/progress/results
+  PR -> DAO : insertResults(з інших пристроїв)
+else немає мережі / не авторизований
+  PR --> VM : Result.failure (дані лишаються локально)
+end
+@enduml

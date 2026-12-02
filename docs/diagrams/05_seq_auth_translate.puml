@@ -1,0 +1,29 @@
+@startuml
+!include _style.iuml
+autonumber
+actor Користувач as U
+participant "ProfileScreen" as P
+participant "ProfileViewModel" as VM
+participant "AuthRepository" as AR
+participant "SettingsStore\n(DataStore)" as DS
+participant "Ktor: /api/auth/login" as SRV
+database "users" as DB
+
+U -> P : email, пароль, «Увійти»
+P -> VM : submit()
+VM -> VM : AuthValidator.validate()
+VM -> AR : login(email, password)
+AR -> SRV : POST LoginRequest
+SRV -> DB : SELECT by email
+SRV -> SRV : BCrypt.checkpw()
+alt пароль вірний
+  SRV --> AR : 200 AuthResponse(token, user)
+  AR -> DS : saveSession(token)
+  AR --> VM : Result.success(Session)
+  VM --> P : «Вітаємо, ...!»
+else помилка
+  SRV --> AR : 401 ErrorResponse
+  AR --> VM : Result.failure("Невірний email або пароль")
+  VM --> P : повідомлення про помилку
+end
+@enduml

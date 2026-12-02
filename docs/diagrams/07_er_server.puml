@@ -1,0 +1,54 @@
+@startuml
+!include _style.iuml
+hide circle
+skinparam linetype ortho
+entity "users" as U {
+  *id : BIGSERIAL <<PK>>
+  --
+  email : VARCHAR(255) <<UNIQUE>>
+  password_hash : VARCHAR(100)
+  display_name : VARCHAR(100)
+  created_at : BIGINT
+}
+entity "courses" as C {
+  *code : VARCHAR(8) <<PK>>
+  --
+  title : VARCHAR(100)
+  native_code : VARCHAR(8)
+  description : VARCHAR(500)
+}
+entity "lessons" as L {
+  *id : BIGINT <<PK>>
+  --
+  course_code : VARCHAR(8) <<FK>>
+  order_index : INT
+  title, topic : VARCHAR(100)
+  level : VARCHAR(4)
+}
+entity "words" as W {
+  *id : BIGINT <<PK>>
+  --
+  lesson_id : BIGINT <<FK>>
+  term : VARCHAR(100)
+  translation : VARCHAR(200)
+  transcription : VARCHAR(100)
+  example : VARCHAR(300)
+  level : VARCHAR(4)
+}
+entity "results" as R {
+  *id : BIGSERIAL <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  client_id : VARCHAR(64)
+  lesson_id : BIGINT
+  exercise_type : VARCHAR(20)
+  correct, total, xp : INT
+  duration_sec : INT
+  timestamp : BIGINT
+  ..
+  UNIQUE(user_id, client_id)
+}
+C ||--o{ L
+L ||--o{ W
+U ||--o{ R
+@enduml

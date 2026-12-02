@@ -39,6 +39,7 @@ import ua.kpi.lingualearn.shared.Placement
 import ua.kpi.lingualearn.shared.PlacementQuestionDto
 import ua.kpi.lingualearn.ui.components.LevelBadge
 import ua.kpi.lingualearn.ui.components.LoadingBox
+import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.components.languageName
 
 data class PlacementState(
