@@ -3,7 +3,11 @@ package ua.kpi.lingualearn.ui.screens.exercise
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +26,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,7 +68,7 @@ import ua.kpi.lingualearn.ui.theme.SuccessContainer
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseScreen(onClose: () -> Unit) {
-    val vm = appViewModel { c, h -> ExerciseViewModel(h, c.courses, c.progress, c.translator, c.settings, c.tts) }
+    val vm = appViewModel { c, h -> ExerciseViewModel(h, c.courses, c.grammar, c.progress, c.translator, c.settings, c.tts) }
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val speechInput = rememberSpeechInput(
@@ -98,9 +104,12 @@ fun ExerciseScreen(onClose: () -> Unit) {
                         onSelect = { vm.select(it) },
                         onTyped = { vm.onTyped(it) },
                         onSubmit = { vm.submitTyped() },
-                        onSpeak = { vm.speak(exercise.word) },
-                        onMic = { speechInput(exercise.word.lang) },
+                        onSpeak = { vm.speakCurrent() },
+                        onMic = { speechInput(exercise.lang) },
                         onSkip = { vm.skip() },
+                        onTile = { vm.tapTile(it) },
+                        onRemove = { vm.removeBuilt(it) },
+                        onCheckSentence = { vm.checkSentence() },
                     )
                 }
                 AnimatedVisibility(visible = state.feedback != null, enter = slideInVertically { it }) {
@@ -116,6 +125,36 @@ fun ExerciseScreen(onClose: () -> Unit) {
 @Composable
 private fun ExerciseBody(
     exercise: Exercise,
+    state: ExerciseUiState,
+    onSelect: (Int) -> Unit,
+    onTyped: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onSpeak: () -> Unit,
+    onMic: () -> Unit,
+    onSkip: () -> Unit,
+    onTile: (Int) -> Unit,
+    onRemove: (Int) -> Unit,
+    onCheckSentence: () -> Unit,
+) {
+    when (exercise) {
+        is Exercise.BuildSentence -> SentenceBuilderBody(exercise, state, onSpeak, onTile, onRemove, onCheckSentence, onSkip)
+        is Exercise.FillGap -> {
+            Prompt("Оберіть правильну форму")
+            Text(
+                if (state.feedback == null) exercise.sentence else exercise.fullSentence,
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            Text(exercise.translation, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Options(exercise.options, exercise.correctIndex, state, onSelect)
+            if (state.feedback != null) TextButton(onClick = onSpeak) { Text("Прослухати речення") }
+        }
+        is Exercise.WordExercise -> WordExerciseBody(exercise, state, onSelect, onTyped, onSubmit, onSpeak, onMic, onSkip)
+    }
+}
+
+@Composable
+private fun WordExerciseBody(
+    exercise: Exercise.WordExercise,
     state: ExerciseUiState,
     onSelect: (Int) -> Unit,
     onTyped: (String) -> Unit,
@@ -185,6 +224,73 @@ private fun ExerciseBody(
             }
         }
     }
+}
+
+/**
+ * Вправа «Склади речення»: зверху — речення, що складається, знизу — плитки зі словами.
+ * Натискання на плитку додає слово в речення, натискання на слово в реченні повертає його назад.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SentenceBuilderBody(
+    exercise: Exercise.BuildSentence,
+    state: ExerciseUiState,
+    onSpeak: () -> Unit,
+    onTile: (Int) -> Unit,
+    onRemove: (Int) -> Unit,
+    onCheck: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    val answered = state.feedback != null
+    if (exercise.byEar) {
+        Prompt("Прослухайте і складіть речення")
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            FilledIconButton(onClick = onSpeak, modifier = Modifier.size(72.dp)) {
+                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Прослухати речення", modifier = Modifier.size(36.dp))
+            }
+        }
+    } else {
+        Prompt("Складіть речення")
+        Text(exercise.translation, style = MaterialTheme.typography.headlineSmall)
+    }
+    exercise.hint?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+
+    // Рядок відповіді.
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+    ) {
+        FlowRow(
+            Modifier.padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            state.built.forEachIndexed { pos, tileIndex ->
+                AssistChip(onClick = { onRemove(pos) }, enabled = !answered, label = { Text(exercise.tiles[tileIndex]) })
+            }
+        }
+    }
+    HorizontalDivider()
+    // Доступні плитки.
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        exercise.tiles.forEachIndexed { i, tile ->
+            val used = i in state.built
+            OutlinedButton(onClick = { onTile(i) }, enabled = !used && !answered) {
+                Text(if (used) " ".repeat(tile.length) else tile, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+    Button(
+        onClick = onCheck,
+        enabled = !answered && state.built.isNotEmpty(),
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text("Перевірити") }
+    if (exercise.byEar && !answered) TextButton(onClick = onSkip) { Text("Не можу слухати зараз") }
 }
 
 @Composable

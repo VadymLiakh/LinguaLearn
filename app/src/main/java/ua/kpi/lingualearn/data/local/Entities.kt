@@ -82,3 +82,38 @@ data class LessonProgress(
     val bestPercent: Int,
     val attempts: Int,
 )
+
+/** Граматична тема курсу (правило з поясненням). */
+@Entity(tableName = "grammar_topics", indices = [Index("courseCode")])
+data class GrammarTopicEntity(
+    @PrimaryKey val id: Long,
+    val courseCode: String,
+    val orderIndex: Int,
+    val title: String,
+    val level: String,
+    val rule: String,
+)
+
+/**
+ * Елемент граматичної теми: приклад (EXAMPLE), речення для побудови (SENTENCE) або речення з пропуском (GAP).
+ * Списки (варіанти, зайві слова, альтернативні відповіді) зберігаються одним рядком через «|».
+ */
+@Entity(tableName = "grammar_items", indices = [Index("topicId")])
+data class GrammarItemEntity(
+    @PrimaryKey val id: Long,
+    val topicId: Long,
+    val kind: String,
+    val orderIndex: Int,
+    val text: String,
+    val translation: String,
+    val options: String = "",
+    val correctIndex: Int = 0,
+    val alternatives: String = "",
+)
+
+/** Проєкція: найкращий результат по граматичній темі. */
+data class TopicProgress(
+    val topicId: Long,
+    val bestPercent: Int,
+    val attempts: Int,
+)

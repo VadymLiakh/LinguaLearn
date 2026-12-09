@@ -15,6 +15,8 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import ua.kpi.lingualearn.shared.AuthResponse
 import ua.kpi.lingualearn.shared.CourseDto
+import ua.kpi.lingualearn.shared.GrammarSeed
+import ua.kpi.lingualearn.shared.GrammarTopicDto
 import ua.kpi.lingualearn.shared.LessonDto
 import ua.kpi.lingualearn.shared.LoginRequest
 import ua.kpi.lingualearn.shared.PlacementQuestionDto
@@ -61,6 +63,26 @@ class ServerApiTest {
         assertEquals("Привітання", lesson.title)
         assertEquals(HttpStatusCode.NotFound, client.get("/api/lessons/999").status)
         assertEquals(HttpStatusCode.NotFound, client.get("/api/courses/xx/lessons").status)
+    }
+
+    @Test
+    fun `grammar topics are served with all exercises`() = withServer { client ->
+        val topics: List<GrammarTopicDto> = client.get("/api/courses/en/grammar").body()
+        // Дані, що пройшли через таблиці БД, збігаються з вбудованим контентом.
+        assertEquals(GrammarSeed.topicsFor("en"), topics)
+        val first = topics.first()
+        assertEquals("Дієслово to be", first.title)
+        assertTrue(first.sentences.isNotEmpty() && first.gaps.isNotEmpty() && first.examples.isNotEmpty())
+
+        val one: GrammarTopicDto = client.get("/api/grammar/${first.id}").body()
+        assertEquals(first, one)
+    }
+
+    @Test
+    fun `unknown grammar topic gives 404`() = withServer { client ->
+        assertEquals(HttpStatusCode.NotFound, client.get("/api/grammar/999").status)
+        assertEquals(HttpStatusCode.NotFound, client.get("/api/courses/xx/grammar").status)
+        assertEquals(HttpStatusCode.BadRequest, client.get("/api/grammar/abc").status)
     }
 
     @Test

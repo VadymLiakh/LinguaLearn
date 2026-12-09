@@ -22,11 +22,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -46,6 +51,7 @@ import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.repository.CourseRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.ui.components.LevelBadge
+import ua.kpi.lingualearn.ui.screens.grammar.GrammarTopicsList
 import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.components.flagOf
 import ua.kpi.lingualearn.ui.components.languageName
@@ -80,13 +86,22 @@ class LessonsViewModel(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LessonsScreen(onOpenLesson: (Long) -> Unit) {
+fun LessonsScreen(onOpenLesson: (Long) -> Unit, onOpenGrammar: (Long) -> Unit) {
     val vm = appViewModel { c, _ -> LessonsViewModel(c.settings, c.courses, c.progress) }
     val state by vm.state.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    var tab by rememberSaveable { mutableIntStateOf(0) }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text("${flagOf(state.courseCode)} ${languageName(state.courseCode)}: уроки") })
+        TopAppBar(title = { Text("${flagOf(state.courseCode)} ${languageName(state.courseCode)}: навчання") })
+        TabRow(selectedTabIndex = tab) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Слова") })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Граматика") })
+        }
+        if (tab == 1) {
+            GrammarTopicsList(onOpenTopic = onOpenGrammar)
+            return@Column
+        }
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),

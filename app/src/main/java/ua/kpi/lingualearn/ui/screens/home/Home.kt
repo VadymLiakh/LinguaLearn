@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -135,6 +136,7 @@ fun HomeScreen(
     onOpenLesson: (Long) -> Unit,
     onOpenLessons: () -> Unit,
     onPlacement: () -> Unit,
+    onGrammar: () -> Unit,
     onReview: () -> Unit,
     onTranslator: () -> Unit,
     onProfile: () -> Unit,
@@ -233,6 +235,8 @@ fun HomeScreen(
 
             Text("Швидкі дії", style = MaterialTheme.typography.titleMedium)
             QuickAction(Icons.Filled.School, "Усі уроки курсу", "Слова за темами від A1 до B1", onOpenLessons)
+            QuickAction(Icons.AutoMirrored.Filled.MenuBook, "Граматика і речення",
+                "Правила, вибір форми та побудова речень", onGrammar)
             QuickAction(Icons.Filled.Replay, "Повторення слів",
                 if (state.dueWords > 0) "${state.dueWords} слів чекають на повторення" else "Особистий словник", onReview)
             QuickAction(Icons.Filled.Quiz, "Тест на визначення рівня", "12 питань, рівні A1–B1", onPlacement)

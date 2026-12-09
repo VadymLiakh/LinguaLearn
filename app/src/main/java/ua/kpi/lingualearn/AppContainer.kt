@@ -10,8 +10,10 @@ import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.remote.NetworkModule
 import ua.kpi.lingualearn.data.repository.AuthRepository
 import ua.kpi.lingualearn.data.repository.CourseRepository
+import ua.kpi.lingualearn.data.repository.GrammarRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.data.repository.TranslatorRepository
+import ua.kpi.lingualearn.shared.SeedData
 import ua.kpi.lingualearn.speech.TtsManager
 
 /**
@@ -27,6 +29,7 @@ class AppContainer(context: Context) {
     val tts = TtsManager(context)
 
     val courses = CourseRepository(database.contentDao(), network)
+    val grammar = GrammarRepository(database.grammarDao(), network)
     val auth = AuthRepository(network, settings)
     val progress = ProgressRepository(database.progressDao(), network)
     val translator = TranslatorRepository(network, database.savedWordDao())
@@ -42,7 +45,9 @@ class AppContainer(context: Context) {
         }
         appScope.launch {
             courses.ensureSeeded()
+            grammar.ensureSeeded()
             courses.refresh()
+            grammar.refresh(SeedData.courses.map { it.code })
             val s = settings.current()
             if (s.session != null) progress.sync(s.courseCode)
         }

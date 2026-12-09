@@ -9,6 +9,8 @@ import ua.kpi.lingualearn.domain.Exercise
 import ua.kpi.lingualearn.domain.ExerciseGenerator
 import ua.kpi.lingualearn.domain.Leitner
 import ua.kpi.lingualearn.domain.StudyWord
+import ua.kpi.lingualearn.shared.GrammarSeed
+import ua.kpi.lingualearn.shared.SentenceBuilder
 import ua.kpi.lingualearn.ui.screens.profile.AuthValidator
 import kotlin.random.Random
 
@@ -49,6 +51,43 @@ class DomainTest {
     @Test
     fun emptyWordsGiveEmptySession() {
         assertTrue(ExerciseGenerator().generate(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun grammarSessionMixesGapsAndSentences() {
+        val topic = GrammarSeed.topicsFor("en").first()
+        val list = ExerciseGenerator(Random(5)).grammar(topic, "en")
+        assertEquals(topic.gaps.size + topic.sentences.size, list.size)
+        assertTrue(list.first() is Exercise.FillGap)
+        assertTrue(list[1] is Exercise.BuildSentence)
+        list.filterIsInstance<Exercise.FillGap>().forEach { g ->
+            val original = topic.gaps.first { it.id == g.key }
+            // Після перемішування правильний індекс вказує на ту саму відповідь.
+            assertEquals(original.options[original.correctIndex], g.answer)
+            assertTrue(!g.fullSentence.contains(SentenceBuilder.GAP))
+        }
+        list.filterIsInstance<Exercise.BuildSentence>().forEach { b ->
+            val original = topic.sentences.first { it.id == b.key }
+            assertEquals(SentenceBuilder.tokenize(b.target).size + original.distractors.size, b.tiles.size)
+            assertTrue(!b.byEar)
+        }
+    }
+
+    @Test
+    fun lessonSentencesAreBuiltFromExamples() {
+        val lessonWords = listOf(
+            StudyWord(1, "hello", "привіт", "", "Hello, how are you?", "en"),
+            StudyWord(2, "yes", "так", "", "Yes.", "en"),            // занадто коротке речення
+            StudyWord(3, "milk", "молоко", "", "", "en"),             // немає прикладу
+        )
+        val list = ExerciseGenerator(Random(2)).sentencesFromExamples(lessonWords, count = 2)
+        assertEquals(1, list.size)
+        val e = list.single()
+        assertTrue(e.byEar)
+        assertEquals(1L, e.key)
+        // Складене з плиток у правильному порядку речення приймається.
+        assertTrue(SentenceBuilder.isCorrect(SentenceBuilder.tokenize(e.target), e.target))
+        assertEquals(e.tiles.sorted(), listOf("Hello", "how", "are", "you").sorted())
     }
 
     @Test

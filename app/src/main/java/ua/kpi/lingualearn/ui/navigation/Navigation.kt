@@ -28,6 +28,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ua.kpi.lingualearn.ui.screens.exercise.ExerciseScreen
+import ua.kpi.lingualearn.ui.screens.grammar.GrammarScreen
+import ua.kpi.lingualearn.ui.screens.grammar.GrammarTopicScreen
 import ua.kpi.lingualearn.ui.screens.home.HomeScreen
 import ua.kpi.lingualearn.ui.screens.lesson.LessonDetailScreen
 import ua.kpi.lingualearn.ui.screens.lessons.LessonsScreen
@@ -39,7 +41,7 @@ import ua.kpi.lingualearn.ui.screens.words.MyWordsScreen
 
 /**
  * Розділ 2: структура меню. Нижня навігаційна панель містить 5 основних розділів,
- * інші екрани відкриваються поверх них (детальний урок, вправи, тест рівня, профіль).
+ * інші екрани відкриваються поверх них (детальний урок, граматична тема, вправи, тест рівня, профіль).
  */
 object Routes {
     const val HOME = "home"
@@ -51,9 +53,13 @@ object Routes {
     const val PLACEMENT = "placement"
     const val LESSON = "lesson/{lessonId}"
     const val EXERCISE = "exercise/{mode}/{id}"
+    const val GRAMMAR = "grammar"
+    const val GRAMMAR_TOPIC = "grammar/{topicId}"
 
     fun lesson(id: Long) = "lesson/$id"
     fun lessonExercise(id: Long) = "exercise/lesson/$id"
+    fun grammarTopic(id: Long) = "grammar/$id"
+    fun grammarExercise(id: Long) = "exercise/grammar/$id"
     const val REVIEW = "exercise/review/0"
 }
 
@@ -106,13 +112,17 @@ fun LinguaRoot(navController: NavHostController = rememberNavController()) {
                     onOpenLesson = { navController.navigate(Routes.lesson(it)) },
                     onOpenLessons = { navController.navigate(Routes.LESSONS) },
                     onPlacement = { navController.navigate(Routes.PLACEMENT) },
+                    onGrammar = { navController.navigate(Routes.GRAMMAR) },
                     onReview = { navController.navigate(Routes.REVIEW) },
                     onTranslator = { navController.navigate(Routes.TRANSLATOR) },
                     onProfile = { navController.navigate(Routes.PROFILE) },
                 )
             }
             composable(Routes.LESSONS) {
-                LessonsScreen(onOpenLesson = { navController.navigate(Routes.lesson(it)) })
+                LessonsScreen(
+                    onOpenLesson = { navController.navigate(Routes.lesson(it)) },
+                    onOpenGrammar = { navController.navigate(Routes.grammarTopic(it)) },
+                )
             }
             composable(Routes.TRANSLATOR) { TranslatorScreen() }
             composable(Routes.WORDS) {
@@ -123,6 +133,21 @@ fun LinguaRoot(navController: NavHostController = rememberNavController()) {
             }
             composable(Routes.PROFILE) {
                 ProfileScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.GRAMMAR) {
+                GrammarScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTopic = { navController.navigate(Routes.grammarTopic(it)) },
+                )
+            }
+            composable(
+                Routes.GRAMMAR_TOPIC,
+                arguments = listOf(navArgument("topicId") { type = NavType.LongType }),
+            ) {
+                GrammarTopicScreen(
+                    onBack = { navController.popBackStack() },
+                    onStart = { id -> navController.navigate(Routes.grammarExercise(id)) },
+                )
             }
             composable(Routes.PLACEMENT) {
                 PlacementScreen(onDone = { navController.popBackStack() })

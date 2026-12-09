@@ -58,3 +58,37 @@ object ResultsTable : LongIdTable("results") {
         index("ix_results_user_time", false, userId, timestamp)
     }
 }
+
+/** Граматична тема: правило (текст пояснення), рівень, порядок у курсі. */
+object GrammarTopicsTable : Table("grammar_topics") {
+    val id = long("id")
+    val courseCode = varchar("course_code", 8).references(CoursesTable.code, onDelete = ReferenceOption.CASCADE)
+    val orderIndex = integer("order_index")
+    val title = varchar("title", 100)
+    val level = varchar("level", 4)
+    val rule = text("rule")
+    override val primaryKey = PrimaryKey(id)
+}
+
+/**
+ * Елемент граматичної теми. Одна таблиця для трьох видів (kind):
+ * EXAMPLE — приклад до правила, SENTENCE — речення для побудови, GAP — речення з пропуском.
+ * options: для GAP — варіанти відповіді, для SENTENCE — зайві слова; alternatives — інші правильні варіанти.
+ * Списки зберігаються в одному полі через роздільник "|".
+ */
+object GrammarItemsTable : Table("grammar_items") {
+    val id = long("id")
+    val topicId = long("topic_id").references(GrammarTopicsTable.id, onDelete = ReferenceOption.CASCADE)
+    val kind = varchar("kind", 10)
+    val orderIndex = integer("order_index")
+    val text = varchar("text", 300)
+    val translation = varchar("translation", 300)
+    val options = varchar("options", 300).default("")
+    val correctIndex = integer("correct_index").default(0)
+    val alternatives = varchar("alternatives", 600).default("")
+    override val primaryKey = PrimaryKey(id)
+
+    init {
+        index("ix_grammar_items_topic", false, topicId)
+    }
+}

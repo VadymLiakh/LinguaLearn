@@ -5,9 +5,10 @@ import kotlinx.coroutines.flow.map
 import ua.kpi.lingualearn.data.local.LessonProgress
 import ua.kpi.lingualearn.data.local.ProgressDao
 import ua.kpi.lingualearn.data.local.ResultEntity
+import ua.kpi.lingualearn.data.local.TopicProgress
 import ua.kpi.lingualearn.data.local.WordProgressEntity
 import ua.kpi.lingualearn.data.remote.NetworkModule
-import ua.kpi.lingualearn.shared.SeedData
+import ua.kpi.lingualearn.shared.GrammarSeed
 import ua.kpi.lingualearn.shared.Stats
 import ua.kpi.lingualearn.shared.StatsDto
 import ua.kpi.lingualearn.shared.SyncRequest
@@ -36,6 +37,8 @@ class ProgressRepository(
     }
 
     fun observeLessonProgress(courseCode: String): Flow<List<LessonProgress>> = dao.observeLessonProgress(courseCode)
+
+    fun observeTopicProgress(courseCode: String): Flow<List<TopicProgress>> = dao.observeTopicProgress(courseCode)
 
     fun observeLearnedWords(): Flow<Int> = dao.observeLearnedWordsCount()
 
@@ -98,6 +101,5 @@ class ProgressRepository(
         r.exceptionOrNull()?.let { Result.failure(IllegalStateException(network.describe(it), it)) } ?: r
     }
 
-    private fun courseOf(lessonId: Long?): String? =
-        lessonId?.let { id -> SeedData.lessons.firstOrNull { it.id == id }?.courseCode }
+    private fun courseOf(lessonId: Long?): String? = lessonId?.let { GrammarSeed.courseOf(it) }
 }

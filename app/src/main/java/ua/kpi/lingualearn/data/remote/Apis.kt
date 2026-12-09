@@ -10,6 +10,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 import ua.kpi.lingualearn.shared.AuthResponse
 import ua.kpi.lingualearn.shared.CourseDto
+import ua.kpi.lingualearn.shared.GrammarTopicDto
 import ua.kpi.lingualearn.shared.LessonDto
 import ua.kpi.lingualearn.shared.LoginRequest
 import ua.kpi.lingualearn.shared.PlacementQuestionDto
@@ -30,6 +31,8 @@ interface LinguaApi {
 
     @GET("api/courses") suspend fun courses(): List<CourseDto>
     @GET("api/courses/{code}/lessons") suspend fun lessons(@Path("code") code: String, @Query("words") words: Boolean = true): List<LessonDto>
+    @GET("api/courses/{code}/grammar") suspend fun grammar(@Path("code") code: String): List<GrammarTopicDto>
+    @GET("api/grammar/{id}") suspend fun grammarTopic(@Path("id") id: Long): GrammarTopicDto
     @GET("api/courses/{code}/placement") suspend fun placement(@Path("code") code: String): List<PlacementQuestionDto>
 
     @POST("api/progress/sync") suspend fun sync(@Body body: SyncRequest): SyncResponse

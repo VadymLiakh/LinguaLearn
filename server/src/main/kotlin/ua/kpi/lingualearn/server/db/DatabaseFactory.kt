@@ -10,6 +10,7 @@ import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
 import org.jetbrains.exposed.sql.transactions.transaction
 import ua.kpi.lingualearn.server.AppConfig
+import ua.kpi.lingualearn.shared.GrammarSeed
 import ua.kpi.lingualearn.shared.SeedData
 
 object DatabaseFactory {
@@ -27,8 +28,12 @@ object DatabaseFactory {
         }
         val db = Database.connect(HikariDataSource(hikari))
         transaction(db) {
-            SchemaUtils.create(UsersTable, CoursesTable, LessonsTable, WordsTable, ResultsTable)
+            SchemaUtils.create(
+                UsersTable, CoursesTable, LessonsTable, WordsTable, ResultsTable,
+                GrammarTopicsTable, GrammarItemsTable,
+            )
             seedIfEmpty()
+            seedGrammarIfEmpty()
         }
         return db
     }
@@ -57,6 +62,31 @@ object DatabaseFactory {
             this[WordsTable.transcription] = w.transcription
             this[WordsTable.example] = w.example
             this[WordsTable.level] = w.level
+        }
+    }
+
+    /** Граматичні теми додаються окремо, щоб оновити і вже створену раніше БД. */
+    private fun seedGrammarIfEmpty() {
+        if (GrammarTopicsTable.selectAll().count() > 0) return
+        val topics = GrammarSeed.topics
+        GrammarTopicsTable.batchInsert(topics) { t ->
+            this[GrammarTopicsTable.id] = t.id
+            this[GrammarTopicsTable.courseCode] = t.courseCode
+            this[GrammarTopicsTable.orderIndex] = t.orderIndex
+            this[GrammarTopicsTable.title] = t.title
+            this[GrammarTopicsTable.level] = t.level
+            this[GrammarTopicsTable.rule] = t.rule
+        }
+        GrammarItemsTable.batchInsert(GrammarRows.fromTopics(topics)) { r ->
+            this[GrammarItemsTable.id] = r.id
+            this[GrammarItemsTable.topicId] = r.topicId
+            this[GrammarItemsTable.kind] = r.kind
+            this[GrammarItemsTable.orderIndex] = r.orderIndex
+            this[GrammarItemsTable.text] = r.text
+            this[GrammarItemsTable.translation] = r.translation
+            this[GrammarItemsTable.options] = r.options
+            this[GrammarItemsTable.correctIndex] = r.correctIndex
+            this[GrammarItemsTable.alternatives] = r.alternatives
         }
     }
 }

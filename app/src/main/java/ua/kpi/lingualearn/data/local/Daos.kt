@@ -68,6 +68,13 @@ interface ProgressDao {
     )
     fun observeLessonProgress(courseCode: String): Flow<List<LessonProgress>>
 
+    @Query(
+        """SELECT lessonId AS topicId, MAX(correct * 100 / total) AS bestPercent, COUNT(*) AS attempts
+           FROM results WHERE exerciseType = 'GRAMMAR' AND total > 0 AND lessonId IS NOT NULL
+           AND courseCode = :courseCode GROUP BY lessonId"""
+    )
+    fun observeTopicProgress(courseCode: String): Flow<List<TopicProgress>>
+
     @Query("SELECT * FROM word_progress WHERE wordId IN (:ids)")
     suspend fun wordProgress(ids: List<Long>): List<WordProgressEntity>
 
@@ -100,4 +107,33 @@ interface SavedWordDao {
     @Upsert suspend fun upsert(items: List<SavedWordEntity>)
 
     @Delete suspend fun delete(word: SavedWordEntity)
+}
+
+@Dao
+interface GrammarDao {
+    @Query("SELECT * FROM grammar_topics WHERE courseCode = :courseCode ORDER BY orderIndex")
+    fun observeTopics(courseCode: String): Flow<List<GrammarTopicEntity>>
+
+    @Query("SELECT * FROM grammar_topics WHERE id = :id")
+    suspend fun topic(id: Long): GrammarTopicEntity?
+
+    @Query("SELECT * FROM grammar_items WHERE topicId = :topicId ORDER BY kind, orderIndex")
+    suspend fun items(topicId: Long): List<GrammarItemEntity>
+
+    @Query("SELECT COUNT(*) FROM grammar_topics")
+    suspend fun topicCount(): Int
+
+    @Upsert suspend fun upsertTopics(items: List<GrammarTopicEntity>)
+    @Upsert suspend fun upsertItems(items: List<GrammarItemEntity>)
+
+    @Query("DELETE FROM grammar_items WHERE topicId IN (:topicIds)")
+    suspend fun deleteItems(topicIds: List<Long>)
+
+    /** Атомарна заміна тем: старі елементи видаляються, щоб не лишилося застарілих вправ. */
+    @Transaction
+    suspend fun replace(topics: List<GrammarTopicEntity>, items: List<GrammarItemEntity>) {
+        upsertTopics(topics)
+        deleteItems(topics.map { it.id })
+        upsertItems(items)
+    }
 }

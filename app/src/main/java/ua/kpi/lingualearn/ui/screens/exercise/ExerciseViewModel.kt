@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.repository.CourseRepository
+import ua.kpi.lingualearn.data.repository.GrammarRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.data.repository.TranslatorRepository
 import ua.kpi.lingualearn.data.repository.toStudyWord
@@ -16,6 +17,7 @@ import ua.kpi.lingualearn.domain.Exercise
 import ua.kpi.lingualearn.domain.ExerciseGenerator
 import ua.kpi.lingualearn.domain.StudyWord
 import ua.kpi.lingualearn.speech.TtsManager
+import ua.kpi.lingualearn.shared.SentenceBuilder
 import ua.kpi.lingualearn.shared.TextMatch
 
 data class Feedback(val correct: Boolean, val correctAnswer: String, val note: String? = null)
@@ -27,6 +29,8 @@ data class ExerciseUiState(
     val index: Int = 0,
     val selected: Int? = null,
     val typed: String = "",
+    /** Індекси плиток, з яких користувач уже склав речення (у порядку натискання). */
+    val built: List<Int> = emptyList(),
     val feedback: Feedback? = null,
     val correctCount: Int = 0,
     val skipped: Int = 0,
@@ -46,6 +50,7 @@ data class ExerciseUiState(
 class ExerciseViewModel(
     handle: SavedStateHandle,
     private val courses: CourseRepository,
+    private val grammar: GrammarRepository,
     private val progress: ProgressRepository,
     private val translator: TranslatorRepository,
     private val settings: SettingsStore,
@@ -70,6 +75,15 @@ class ExerciseViewModel(
         answers.clear()
         startedAt = System.currentTimeMillis()
         courseCode = settings.current().courseCode
+        if (mode == "grammar") {
+            val topic = grammar.topic(id)
+            courseCode = topic?.courseCode ?: courseCode
+            val exercises = topic?.let { generator.grammar(it, it.courseCode) }.orEmpty()
+            _state.value = ExerciseUiState(
+                loading = false, title = topic?.title ?: "Граматика", exercises = exercises, empty = exercises.isEmpty(),
+            )
+            return@launch
+        }
         val (title, words, pool) = if (mode == "review") {
             val saved = translator.dueForReview(10).map { w ->
                 // Термін вправи завжди іноземною мовою, переклад — українською.
@@ -83,12 +97,47 @@ class ExerciseViewModel(
             val words = courses.words(id).map { it.toStudyWord(courseCode) }
             Triple(lesson?.title ?: "Урок", words, courses.wordsOfCourse(courseCode).map { it.toStudyWord(courseCode) })
         }
-        val exercises = generator.generate(words, pool, count = if (mode == "review") minOf(10, words.size * 2) else 10)
+        val wordExercises = generator.generate(words, pool, count = if (mode == "review") minOf(10, words.size * 2) else 10)
+        // В уроці після вправ на слова — побудова речень із прикладів (на слух).
+        val exercises = if (mode == "lesson") wordExercises + generator.sentencesFromExamples(words, 2) else wordExercises
         _state.value = ExerciseUiState(loading = false, title = title, exercises = exercises, empty = exercises.isEmpty())
         speakIfListening()
     }
 
     fun speak(word: StudyWord) { tts.speak(word.term, word.lang) }
+
+    /** Озвучує поточну вправу: слово, речення для складання або (після відповіді) повне речення з пропуском. */
+    fun speakCurrent() {
+        when (val e = _state.value.current) {
+            is Exercise.WordExercise -> speak(e.word)
+            is Exercise.BuildSentence -> tts.speak(e.target, e.lang)
+            is Exercise.FillGap -> tts.speak(e.fullSentence, e.lang)
+            null -> Unit
+        }
+    }
+
+    /** Натискання на плитку внизу: слово переходить у речення. */
+    fun tapTile(index: Int) {
+        val s = _state.value
+        if (s.feedback != null || index in s.built || s.current !is Exercise.BuildSentence) return
+        _state.update { it.copy(built = it.built + index) }
+    }
+
+    /** Натискання на слово в реченні: воно повертається назад до плиток. */
+    fun removeBuilt(position: Int) {
+        if (_state.value.feedback != null) return
+        _state.update { it.copy(built = it.built.filterIndexed { i, _ -> i != position }) }
+    }
+
+    fun checkSentence() {
+        val s = _state.value
+        val e = s.current as? Exercise.BuildSentence ?: return
+        if (s.feedback != null || s.built.isEmpty()) return
+        val answer = s.built.map { e.tiles[it] }
+        val ok = SentenceBuilder.isCorrect(answer, e.target, e.alternatives)
+        finishAnswer(ok, e.target, note = e.translation.ifBlank { null })
+        tts.speak(e.target, e.lang)
+    }
 
     fun select(option: Int) {
         val s = _state.value
@@ -97,10 +146,12 @@ class ExerciseViewModel(
             is Exercise.ChooseTranslation -> e.correctIndex to e.options[e.correctIndex]
             is Exercise.ChooseTerm -> e.correctIndex to e.options[e.correctIndex]
             is Exercise.Listening -> e.correctIndex to e.options[e.correctIndex]
+            is Exercise.FillGap -> e.correctIndex to e.fullSentence
             else -> return
         }
         _state.update { it.copy(selected = option) }
-        finishAnswer(option == correctIndex, answer)
+        val gap = s.current as? Exercise.FillGap
+        finishAnswer(option == correctIndex, answer, note = gap?.translation)
     }
 
     fun onTyped(text: String) = _state.update { it.copy(typed = text) }
@@ -130,8 +181,11 @@ class ExerciseViewModel(
     }
 
     private fun finishAnswer(correct: Boolean, correctAnswer: String, note: String? = null) {
-        val word = _state.value.current?.word ?: return
-        answers[word.id] = (answers[word.id] ?: true) && correct
+        val current = _state.value.current ?: return
+        // Сила знання враховується лише для слів (вправи на слово і диктант із прикладу до слова).
+        if (current is Exercise.WordExercise || (current is Exercise.BuildSentence && current.byEar)) {
+            answers[current.key] = (answers[current.key] ?: true) && correct
+        }
         _state.update {
             it.copy(
                 feedback = Feedback(correct, correctAnswer, note),
@@ -145,28 +199,38 @@ class ExerciseViewModel(
         if (s.index + 1 >= s.exercises.size) {
             finishSession()
         } else {
-            _state.update { it.copy(index = it.index + 1, selected = null, typed = "", feedback = null) }
+            _state.update { it.copy(index = it.index + 1, selected = null, typed = "", built = emptyList(), feedback = null) }
             speakIfListening()
         }
     }
 
     private fun speakIfListening() {
-        (_state.value.current as? Exercise.Listening)?.let { speak(it.word) }
+        when (val e = _state.value.current) {
+            is Exercise.Listening -> speak(e.word)
+            is Exercise.BuildSentence -> if (e.byEar) tts.speak(e.target, e.lang)
+            else -> Unit
+        }
     }
 
     private fun finishSession() = viewModelScope.launch {
         val s = _state.value
         val duration = ((System.currentTimeMillis() - startedAt) / 1000).toInt()
         val xp = progress.saveResult(
-            lessonId = if (mode == "lesson") id else null,
+            lessonId = if (mode == "review") null else id,
             courseCode = courseCode,
-            type = if (mode == "lesson") "LESSON" else "REVIEW",
+            type = when (mode) {
+                "lesson" -> "LESSON"
+                "grammar" -> "GRAMMAR"
+                else -> "REVIEW"
+            },
             correct = s.correctCount,
             total = s.answeredTotal,
             durationSec = duration,
         )
-        if (mode == "lesson") progress.updateWordProgress(answers)
-        else translator.applyReview(answers.mapKeys { -it.key })
+        when (mode) {
+            "lesson" -> progress.updateWordProgress(answers)
+            "review" -> translator.applyReview(answers.mapKeys { -it.key })
+        }
         _state.update { it.copy(finished = true, xpEarned = xp, feedback = null) }
         if (settings.current().session != null) progress.sync(courseCode)
     }

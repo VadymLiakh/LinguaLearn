@@ -92,3 +92,44 @@ data class StatsDto(
     val bestStreak: Int,
     val lastDays: List<DayStatDto>,
 )
+
+/** Приклад до граматичного правила: речення та його переклад. */
+@Serializable
+data class GrammarExampleDto(val sentence: String, val translation: String)
+
+/**
+ * Речення для вправи «Склади речення»: користувач розставляє слова-плитки в правильному порядку.
+ * [distractors] — зайві слова (неправильні форми), [alternatives] — інші допустимі варіанти порядку слів.
+ */
+@Serializable
+data class SentenceDto(
+    val id: Long,
+    val text: String,
+    val translation: String,
+    val distractors: List<String> = emptyList(),
+    val alternatives: List<String> = emptyList(),
+)
+
+/** Вправа «Встав пропущене»: речення з пропуском ___ і варіанти граматичної форми. */
+@Serializable
+data class GapDto(
+    val id: Long,
+    val sentence: String,
+    val translation: String,
+    val options: List<String>,
+    val correctIndex: Int,
+)
+
+/** Граматична тема курсу: пояснення правила, приклади і вправи на побудову речень. */
+@Serializable
+data class GrammarTopicDto(
+    val id: Long,
+    val courseCode: String,
+    val orderIndex: Int,
+    val title: String,
+    val level: String,
+    val rule: String,
+    val examples: List<GrammarExampleDto> = emptyList(),
+    val sentences: List<SentenceDto> = emptyList(),
+    val gaps: List<GapDto> = emptyList(),
+)

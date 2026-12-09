@@ -28,6 +28,18 @@ fun Route.contentRoutes(content: ContentRepository) {
             val lesson = content.lesson(id) ?: throw ApiException(HttpStatusCode.NotFound, "Урок не знайдено")
             call.respond(lesson)
         }
+        get("/courses/{code}/grammar") {
+            val code = call.parameters["code"]!!
+            val topics = content.grammar(code)
+            if (topics.isEmpty()) throw ApiException(HttpStatusCode.NotFound, "Курс '$code' не знайдено")
+            call.respond(topics)
+        }
+        get("/grammar/{id}") {
+            val id = call.parameters["id"]?.toLongOrNull()
+                ?: throw ApiException(HttpStatusCode.BadRequest, "Некоректний id теми")
+            val topic = content.grammarTopic(id) ?: throw ApiException(HttpStatusCode.NotFound, "Тему не знайдено")
+            call.respond(topic)
+        }
         get("/courses/{code}/placement") {
             val code = call.parameters["code"]!!
             val lessons = content.lessons(code, withWords = true)
