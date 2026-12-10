@@ -49,6 +49,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -199,7 +201,11 @@ private fun WordExerciseBody(
                 label = { Text("Ваша відповідь") },
                 singleLine = true,
                 enabled = state.feedback == null,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                // Відповідь вводиться українською: підказуємо клавіатурі потрібну розкладку.
+                keyboardOptions = KeyboardOptions(
+                    imeAction = ImeAction.Done,
+                    hintLocales = LocaleList(Locale("uk")),
+                ),
                 keyboardActions = KeyboardActions(onDone = { onSubmit() }),
                 modifier = Modifier.fillMaxWidth(),
             )
