@@ -1,43 +1,37 @@
 package ua.kpi.lingualearn.ui.screens.stats
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.Spellcheck
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.ui.graphics.vector.ImageVector
-import kotlinx.coroutines.flow.map
-import ua.kpi.lingualearn.data.repository.TranslatorRepository
-import ua.kpi.lingualearn.domain.Achievement
-import ua.kpi.lingualearn.domain.AchievementIcon
-import ua.kpi.lingualearn.domain.AchievementInput
-import ua.kpi.lingualearn.domain.Achievements
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Spellcheck
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -49,7 +43,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -59,18 +56,30 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.repository.ProgressRepository
+import ua.kpi.lingualearn.data.repository.TranslatorRepository
+import ua.kpi.lingualearn.domain.Achievement
+import ua.kpi.lingualearn.domain.AchievementIcon
+import ua.kpi.lingualearn.domain.AchievementInput
+import ua.kpi.lingualearn.domain.Achievements
 import ua.kpi.lingualearn.shared.DayStatDto
 import ua.kpi.lingualearn.shared.StatsDto
+import ua.kpi.lingualearn.ui.components.GradientCard
+import ua.kpi.lingualearn.ui.components.IconBubble
+import ua.kpi.lingualearn.ui.components.ProgressRing
+import ua.kpi.lingualearn.ui.components.SoftCard
 import ua.kpi.lingualearn.ui.components.StatCard
 import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.theme.Amber
+import ua.kpi.lingualearn.ui.theme.Gradients
 import ua.kpi.lingualearn.ui.theme.Indigo
 import ua.kpi.lingualearn.ui.theme.Success
 import ua.kpi.lingualearn.ui.theme.Teal
+import ua.kpi.lingualearn.ui.theme.Violet
 
 data class StatsState(
     val stats: StatsDto = StatsDto(0, 0, 0.0, 0, 0, emptyList()),
@@ -139,20 +148,29 @@ fun StatsScreen(onProfile: () -> Unit) {
             Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard("всього XP", s.totalXp.toString(), Icons.Filled.EmojiEvents, Amber, Modifier.weight(1f))
-                StatCard("днів поспіль", s.currentStreak.toString(), Icons.Filled.LocalFireDepartment, Color(0xFFE64A19), Modifier.weight(1f))
+            GradientCard(Gradients.hero, Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Всього досвіду", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge)
+                        Text("${s.totalXp} XP", color = Color.White, style = MaterialTheme.typography.headlineLarge)
+                        Text("🔥 ${s.currentStreak} поспіль · рекорд ${s.bestStreak}", color = Color.White,
+                            style = MaterialTheme.typography.bodyMedium)
+                    }
+                    ProgressRing(s.accuracy.toFloat(), size = 92.dp, stroke = 10.dp, color = Color.White,
+                        trackColor = Color.White.copy(alpha = 0.25f)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("${(s.accuracy * 100).toInt()}%", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                            Text("точність", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard("точність", "${(s.accuracy * 100).toInt()}%", Icons.Filled.TaskAlt, Success, Modifier.weight(1f))
-                StatCard("вивчено слів", state.learnedWords.toString(), Icons.Filled.School, Indigo, Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatCard("вивчено слів", state.learnedWords.toString(), Icons.Filled.School, Violet, Modifier.weight(1f))
                 StatCard("вправ пройдено", s.totalExercises.toString(), Icons.Filled.CheckCircle, Teal, Modifier.weight(1f))
-                StatCard("рекордна серія", s.bestStreak.toString(), Icons.Filled.WorkspacePremium, Amber, Modifier.weight(1f))
             }
 
-            Card(Modifier.fillMaxWidth()) {
+            SoftCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text("XP за останні 7 днів", style = MaterialTheme.typography.titleMedium)
                     XpBarChart(s.lastDays, Modifier.fillMaxWidth().height(180.dp).padding(top = 12.dp))
@@ -161,7 +179,7 @@ fun StatsScreen(onProfile: () -> Unit) {
 
             AchievementsSection(state.achievements)
 
-            Card(Modifier.fillMaxWidth()) {
+            SoftCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Синхронізація з сервером", style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -201,21 +219,21 @@ private fun AchievementsSection(items: List<Achievement>) {
 @Composable
 private fun AchievementCard(a: Achievement, modifier: Modifier = Modifier) {
     val tint = if (a.unlocked) Amber else MaterialTheme.colorScheme.outline
-    Card(
-        modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = if (a.unlocked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-        ),
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(iconOf(a.icon), contentDescription = null, tint = tint, modifier = Modifier.size(32.dp))
+    SoftCard(modifier) {
+        Column(
+            Modifier.then(if (a.unlocked) Modifier.background(Amber.copy(alpha = 0.10f)) else Modifier).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            IconBubble(tint, size = 42.dp, icon = iconOf(a.icon))
             Text(a.title, style = MaterialTheme.typography.titleSmall)
-            Text(a.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(a.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                minLines = 2)
             if (!a.unlocked) {
-                LinearProgressIndicator(progress = { a.progress }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                LinearProgressIndicator(progress = { a.progress }, strokeCap = StrokeCap.Round,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
                 Text("${a.current.coerceAtMost(a.target)} / ${a.target}", style = MaterialTheme.typography.labelSmall)
             } else {
-                Text("Отримано", style = MaterialTheme.typography.labelSmall, color = Success)
+                Text("✨ Отримано", style = MaterialTheme.typography.labelMedium, color = Success)
             }
         }
     }
@@ -234,7 +252,7 @@ private fun iconOf(icon: AchievementIcon): ImageVector = when (icon) {
 /** Стовпчикова діаграма, намальована на Canvas (без сторонніх бібліотек). */
 @Composable
 fun XpBarChart(days: List<DayStatDto>, modifier: Modifier = Modifier) {
-    val barColor = MaterialTheme.colorScheme.primary
+    val barBrush = Brush.verticalGradient(listOf(Color(0xFFB07BF5), MaterialTheme.colorScheme.primary))
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
     val max = (days.maxOfOrNull { it.xp } ?: 0).coerceAtLeast(10)
     Column(modifier) {
@@ -244,9 +262,9 @@ fun XpBarChart(days: List<DayStatDto>, modifier: Modifier = Modifier) {
             val barWidth = slot * 0.55f
             days.forEachIndexed { i, d ->
                 val left = i * slot + (slot - barWidth) / 2
-                drawRoundRect(trackColor, Offset(left, 0f), Size(barWidth, size.height), CornerRadius(8f, 8f))
+                drawRoundRect(trackColor, Offset(left, 0f), Size(barWidth, size.height), CornerRadius(12f, 12f))
                 val h = size.height * d.xp / max
-                drawRoundRect(barColor, Offset(left, size.height - h), Size(barWidth, h), CornerRadius(8f, 8f))
+                drawRoundRect(barBrush, Offset(left, size.height - h), Size(barWidth, h), CornerRadius(12f, 12f))
             }
         }
         Row(Modifier.fillMaxWidth()) {

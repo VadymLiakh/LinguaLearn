@@ -1,7 +1,9 @@
 package ua.kpi.lingualearn.ui.screens.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,34 +12,44 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -61,12 +73,22 @@ import ua.kpi.lingualearn.data.repository.CourseRepository
 import ua.kpi.lingualearn.data.repository.DataSource
 import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.data.repository.TranslatorRepository
+import ua.kpi.lingualearn.ui.components.GradientCard
+import ua.kpi.lingualearn.ui.components.IconBubble
 import ua.kpi.lingualearn.ui.components.LevelBadge
+import ua.kpi.lingualearn.ui.components.ProgressRing
+import ua.kpi.lingualearn.ui.components.SoftCard
 import ua.kpi.lingualearn.ui.components.StatCard
 import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.components.flagOf
+import ua.kpi.lingualearn.ui.components.lessonEmoji
 import ua.kpi.lingualearn.ui.theme.Amber
+import ua.kpi.lingualearn.ui.theme.Coral
+import ua.kpi.lingualearn.ui.theme.Gradients
+import ua.kpi.lingualearn.ui.theme.Pink
+import ua.kpi.lingualearn.ui.theme.Sky
 import ua.kpi.lingualearn.ui.theme.Teal
+import ua.kpi.lingualearn.ui.theme.Violet
 
 data class HomeState(
     val userName: String? = null,
@@ -147,128 +169,164 @@ fun HomeScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val offline by vm.offline.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                Column {
-                    Text("LinguaLearn", fontWeight = FontWeight.Bold)
-                    Text(
-                        "Привіт, ${state.userName ?: "гість"}!",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-            actions = {
-                IconButton(onClick = onProfile) { Icon(Icons.Filled.AccountCircle, contentDescription = "Профіль") }
-            },
-        )
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (offline) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.CloudOff, contentDescription = null)
-                        Spacer(Modifier.size(8.dp))
-                        Text("Сервер недоступний — працюємо офлайн, прогрес синхронізується пізніше.",
-                            style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        // Привітання і профіль
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Привіт, ${state.userName ?: "друже"}! 👋", style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold)
+                Text("Сьогодні чудовий день для ${languageGenitive(state.courseCode)}",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-
-            // Вибір мови курсу
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.courses.forEach { c ->
-                    // Три чипи ділять ширину порівну, текст не переноситься на другий рядок.
-                    FilterChip(
-                        selected = c.code == state.courseCode,
-                        onClick = { vm.selectCourse(c.code) },
-                        label = {
-                            Text(
-                                "${flagOf(c.code)} ${c.title}",
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+            FilledTonalIconButton(onClick = onProfile, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Filled.Person, contentDescription = "Профіль")
             }
-
-            // Щоденна ціль
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Щоденна ціль", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        LevelBadge(state.level)
-                    }
-                    LinearProgressIndicator(
-                        progress = { (state.todayXp.toFloat() / state.dailyGoal).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().height(10.dp),
-                    )
-                    Text(
-                        if (state.todayXp >= state.dailyGoal) "Ціль виконано! ${state.todayXp} XP сьогодні 🎉"
-                        else "${state.todayXp} / ${state.dailyGoal} XP сьогодні",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard("днів поспіль", state.streak.toString(), Icons.Filled.LocalFireDepartment, Amber, Modifier.weight(1f))
-                StatCard("всього XP", state.totalXp.toString(), Icons.Filled.EmojiEvents, Teal, Modifier.weight(1f))
-            }
-
-            // Продовжити навчання
-            state.nextLesson?.let { lesson ->
-                Card(Modifier.fillMaxWidth().clickable { onOpenLesson(lesson.id) }) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Продовжити навчання", style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Урок ${lesson.orderIndex}. ${lesson.title}", style = MaterialTheme.typography.titleMedium)
-                                Text("Пройдено ${state.completedLessons} з ${state.totalLessons} уроків",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Button(onClick = { onOpenLesson(lesson.id) }) {
-                                Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                                Text("Почати")
-                            }
-                        }
-                    }
-                }
-            }
-
-            Text("Швидкі дії", style = MaterialTheme.typography.titleMedium)
-            QuickAction(Icons.Filled.School, "Усі уроки курсу", "Слова за темами від A1 до B1", onOpenLessons)
-            QuickAction(Icons.AutoMirrored.Filled.MenuBook, "Граматика і речення",
-                "Правила, вибір форми та побудова речень", onGrammar)
-            QuickAction(Icons.Filled.Replay, "Повторення слів",
-                if (state.dueWords > 0) "${state.dueWords} слів чекають на повторення" else "Особистий словник", onReview)
-            QuickAction(Icons.Filled.Quiz, "Тест на визначення рівня", "12 питань, рівні A1–B1", onPlacement)
-            QuickAction(Icons.Filled.Translate, "Перекладач", "Переклад, озвучення і голосовий ввід", onTranslator)
-            Spacer(Modifier.height(8.dp))
         }
+
+        // Вибір мови курсу: три «таблетки» однакової ширини
+        Row(
+            Modifier.fillMaxWidth().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            state.courses.forEach { c ->
+                val selected = c.code == state.courseCode
+                Box(
+                    Modifier.weight(1f).clip(CircleShape)
+                        .background(if (selected) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent)
+                        .clickable { vm.selectCourse(c.code) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "${flagOf(c.code)} ${c.title}",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        if (offline) {
+            SoftCard {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconBubble(Coral, size = 36.dp, icon = Icons.Filled.CloudOff)
+                    Spacer(Modifier.size(10.dp))
+                    Text("Сервер недоступний: працюємо офлайн, прогрес синхронізується пізніше.",
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+
+        // Головна картка: щоденна ціль, серія і рівень
+        val goalProgress = (state.todayXp.toFloat() / state.dailyGoal.coerceAtLeast(1)).coerceIn(0f, 1f)
+        GradientCard(Gradients.hero, Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Щоденна ціль", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        if (state.todayXp >= state.dailyGoal) "Виконано! 🎉" else "${state.todayXp} / ${state.dailyGoal} XP",
+                        color = Color.White, style = MaterialTheme.typography.headlineMedium,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        HeroPill("🔥 ${state.streak} ${daysWord(state.streak)}")
+                        HeroPill("Рівень ${state.level}")
+                    }
+                }
+                ProgressRing(goalProgress, size = 92.dp, stroke = 10.dp, color = Color.White,
+                    trackColor = Color.White.copy(alpha = 0.25f)) {
+                    Text("${(goalProgress * 100).toInt()}%", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                }
+            }
+        }
+
+        // Продовжити навчання
+        state.nextLesson?.let { lesson ->
+            SoftCard(Modifier.fillMaxWidth(), onClick = { onOpenLesson(lesson.id) }) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconBubble(Teal, size = 56.dp, emoji = lessonEmoji(lesson.title))
+                    Spacer(Modifier.size(14.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("ПРОДОВЖИТИ", style = MaterialTheme.typography.labelMedium, color = Teal)
+                        Text("Урок ${lesson.orderIndex}. ${lesson.title}", style = MaterialTheme.typography.titleMedium)
+                        LinearProgressIndicator(
+                            progress = { if (state.totalLessons == 0) 0f else state.completedLessons.toFloat() / state.totalLessons },
+                            color = Teal,
+                            trackColor = Teal.copy(alpha = 0.18f),
+                            strokeCap = StrokeCap.Round,
+                            modifier = Modifier.fillMaxWidth().height(6.dp),
+                        )
+                        Text("Пройдено ${state.completedLessons} з ${state.totalLessons} уроків",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.size(10.dp))
+                    FilledIconButton(
+                        onClick = { onOpenLesson(lesson.id) },
+                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Teal),
+                        modifier = Modifier.size(48.dp),
+                    ) { Icon(Icons.Filled.PlayArrow, contentDescription = "Почати") }
+                }
+            }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatCard("днів поспіль", state.streak.toString(), Icons.Filled.LocalFireDepartment, Coral, Modifier.weight(1f))
+            StatCard("всього XP", state.totalXp.toString(), Icons.Filled.EmojiEvents, Amber, Modifier.weight(1f))
+        }
+
+        Text("Тренування", style = MaterialTheme.typography.titleLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ActionTile("📚", Violet, "Уроки", "Слова за темами A1–B1", onOpenLessons, Modifier.weight(1f))
+            ActionTile("🧩", Sky, "Граматика", "Правила і побудова речень", onGrammar, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ActionTile("🔁", Teal, "Повторення",
+                if (state.dueWords > 0) "${state.dueWords} слів чекають" else "Ваш словник", onReview, Modifier.weight(1f))
+            ActionTile("🎯", Coral, "Тест рівня", "Адаптивний, A1–B2", onPlacement, Modifier.weight(1f))
+        }
+        ActionTile("🌍", Pink, "Перекладач", "Переклад, озвучення і голосовий ввід", onTranslator, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(4.dp))
     }
 }
 
 @Composable
-private fun QuickAction(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
-            Spacer(Modifier.size(14.dp))
-            Column {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+private fun HeroPill(text: String) {
+    Surface(color = Color.White.copy(alpha = 0.2f), shape = CircleShape) {
+        Text(text, color = Color.White, style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+    }
+}
+
+@Composable
+private fun ActionTile(emoji: String, color: Color, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier) {
+    SoftCard(modifier, onClick = onClick) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            IconBubble(color, size = 44.dp, emoji = emoji)
+            Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
+}
+
+private fun daysWord(n: Int): String {
+    val m10 = n % 10
+    val m100 = n % 100
+    return when {
+        m10 == 1 && m100 != 11 -> "день"
+        m10 in 2..4 && m100 !in 12..14 -> "дні"
+        else -> "днів"
+    }
+}
+
+private fun languageGenitive(code: String) = when (code) {
+    "en" -> "англійської 🇬🇧"
+    "de" -> "німецької 🇩🇪"
+    "es" -> "іспанської 🇪🇸"
+    else -> "навчання"
 }

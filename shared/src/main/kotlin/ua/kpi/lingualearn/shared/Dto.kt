@@ -60,6 +60,9 @@ data class PlacementQuestionDto(
     val options: List<String>,
     val correctIndex: Int,
     val level: String,
+    val kind: String = "GAP",       // GAP, WORD, MEANING, READING
+    val instruction: String = "",   // завдання українською: «Оберіть правильну форму»
+    val context: String = "",       // текст для читання (для READING)
 )
 
 @Serializable

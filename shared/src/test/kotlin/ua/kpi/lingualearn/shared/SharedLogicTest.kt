@@ -70,15 +70,40 @@ class SharedLogicTest {
 
     @Test
     fun `placement generates valid questions and evaluates level`() {
-        val questions = Placement.generate(SeedData.lessonsFor("en"), seed = 42)
-        assertEquals(12, questions.size)
-        assertTrue(questions.all { it.options.size == 4 && it.options[it.correctIndex].isNotBlank() })
-
+        for (code in listOf("en", "de", "es")) {
+            val questions = Placement.generate(code, seed = 42)
+            assertEquals(Placement.QUESTIONS_PER_LEVEL * CefrLevel.entries.size, questions.size)
+            assertTrue(questions.all { it.options.size == 4 && it.options.distinct().size == 4 })
+            assertTrue(questions.all { it.instruction.isNotBlank() })
+            CefrLevel.entries.forEach { level ->
+                assertEquals(1, questions.count { it.level == level.name && it.kind == PlacementBank.READING })
+            }
+        }
+        val questions = Placement.generate("en", seed = 7)
         val allRight = questions.map { it to it.correctIndex }
-        assertEquals(CefrLevel.B1, Placement.evaluate(allRight))
+        assertEquals(CefrLevel.B2, Placement.evaluate(allRight))
 
         val onlyA1 = questions.map { it to if (it.level == "A1") it.correctIndex else (it.correctIndex + 1) % 4 }
         assertEquals(CefrLevel.A1, Placement.evaluate(onlyA1))
+        assertTrue(Placement.shouldContinue(CefrLevel.A1, onlyA1))
+        assertTrue(!Placement.shouldContinue(CefrLevel.A2, onlyA1))
+    }
+
+    @Test
+    fun `placement bank keeps the correct answer after shuffling`() {
+        val bank = PlacementBank.questionsFor("de").associateBy { it.id }
+        assertEquals(32, bank.size)
+        for (q in Placement.generate("de", seed = 3)) {
+            assertEquals(bank.getValue(q.id).options[0], q.options[q.correctIndex])
+        }
+    }
+
+    @Test
+    fun `article is optional in answers`() {
+        assertTrue(TextMatch.isAccepted("Mutter", "die Mutter"))
+        assertTrue(TextMatch.isAccepted("la madre", "la madre"))
+        assertEquals(1.0, TextMatch.pronunciationScore(listOf("Mutter"), "die Mutter"))
+        assertTrue(!TextMatch.isAccepted("Vater", "die Mutter"))
     }
 
     @Test

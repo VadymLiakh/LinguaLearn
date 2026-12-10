@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,11 +51,16 @@ import ua.kpi.lingualearn.data.local.LessonEntity
 import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.repository.CourseRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
+import ua.kpi.lingualearn.ui.components.IconBubble
 import ua.kpi.lingualearn.ui.components.LevelBadge
-import ua.kpi.lingualearn.ui.screens.grammar.GrammarTopicsList
+import ua.kpi.lingualearn.ui.components.ProgressRing
+import ua.kpi.lingualearn.ui.components.SoftCard
 import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.components.flagOf
 import ua.kpi.lingualearn.ui.components.languageName
+import ua.kpi.lingualearn.ui.components.lessonEmoji
+import ua.kpi.lingualearn.ui.screens.grammar.GrammarTopicsList
+import ua.kpi.lingualearn.ui.theme.CardAccents
 import ua.kpi.lingualearn.ui.theme.Success
 
 data class LessonItem(val lesson: LessonEntity, val bestPercent: Int?, val attempts: Int)
@@ -118,32 +124,31 @@ fun LessonsScreen(onOpenLesson: (Long) -> Unit, onOpenGrammar: (Long) -> Unit) {
 
 @Composable
 private fun LessonRow(item: LessonItem, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    val accent = CardAccents[(item.lesson.orderIndex - 1).mod(CardAccents.size)]
+    SoftCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(44.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(item.lesson.orderIndex.toString(), style = MaterialTheme.typography.titleMedium)
-                }
-            }
+            IconBubble(accent, size = 54.dp, emoji = lessonEmoji(item.lesson.title))
             Spacer(Modifier.size(14.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("УРОК ${item.lesson.orderIndex}", style = MaterialTheme.typography.labelMedium, color = accent)
+                Text(item.lesson.title, style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.lesson.title, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.size(8.dp))
                     LevelBadge(item.lesson.level)
+                    Spacer(Modifier.size(8.dp))
+                    Text(
+                        item.lesson.topic + if (item.attempts > 0) " · спроб: ${item.attempts}" else "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
                 }
-                Text(
-                    item.lesson.topic + if (item.attempts > 0) " · спроб: ${item.attempts}" else "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             val best = item.bestPercent
             when {
-                best == null -> {}
-                best >= 80 -> Icon(Icons.Filled.CheckCircle, contentDescription = "Пройдено", tint = Success)
-                else -> Box(contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(progress = { best / 100f }, modifier = Modifier.size(36.dp))
+                best == null -> Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.outline)
+                best >= 80 -> IconBubble(Success, size = 40.dp, icon = Icons.Filled.CheckCircle)
+                else -> ProgressRing(best / 100f, size = 42.dp, stroke = 5.dp, color = accent) {
                     Text("$best", style = MaterialTheme.typography.labelSmall)
                 }
             }

@@ -6,7 +6,9 @@ import kotlinx.coroutines.Dispatchers
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.batchInsert
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.selectAll
+import org.jetbrains.exposed.sql.update
 import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
 import org.jetbrains.exposed.sql.transactions.transaction
 import ua.kpi.lingualearn.server.AppConfig
@@ -40,7 +42,7 @@ object DatabaseFactory {
     /**
      * Додає вбудований контент, якого ще немає в БД (за первинним ключем).
      * Так нові уроки і граматичні теми з'являються і в базі, створеній попередньою версією сервера,
-     * а наявні записи та дані користувачів не змінюються.
+     * а дані користувачів не змінюються.
      */
     private fun seedMissing() {
         val courseCodes = CoursesTable.selectAll().map { it[CoursesTable.code] }.toSet()
@@ -69,6 +71,17 @@ object DatabaseFactory {
             this[WordsTable.example] = w.example
             this[WordsTable.level] = w.level
         }
+        // Виправлення у вбудованих словах (наприклад, додані артиклі) переносяться і в наявну БД.
+        val existingWords = WordsTable.selectAll().associate { it[WordsTable.id] to it[WordsTable.term] }
+        SeedData.lessons.filter { it.id in lessonIds }.flatMap { it.words }
+            .filter { w -> existingWords[w.id] != null && existingWords[w.id] != w.term }
+            .forEach { w ->
+                WordsTable.update({ WordsTable.id eq w.id }) {
+                    it[term] = w.term
+                    it[translation] = w.translation
+                    it[example] = w.example
+                }
+            }
         val topicIds = GrammarTopicsTable.selectAll().map { it[GrammarTopicsTable.id] }.toSet()
         val newTopics = GrammarSeed.topics.filter { it.id !in topicIds }
         GrammarTopicsTable.batchInsert(newTopics) { t ->

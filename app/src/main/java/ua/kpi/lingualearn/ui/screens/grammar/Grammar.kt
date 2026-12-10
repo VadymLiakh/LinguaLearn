@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PlayArrow
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -55,12 +57,18 @@ import ua.kpi.lingualearn.data.repository.GrammarRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.shared.GrammarTopicDto
 import ua.kpi.lingualearn.speech.TtsManager
+import ua.kpi.lingualearn.ui.components.GradientCard
+import ua.kpi.lingualearn.ui.components.IconBubble
 import ua.kpi.lingualearn.ui.components.LevelBadge
 import ua.kpi.lingualearn.ui.components.LoadingBox
+import ua.kpi.lingualearn.ui.components.ProgressRing
 import ua.kpi.lingualearn.ui.components.SectionTitle
+import ua.kpi.lingualearn.ui.components.SoftCard
 import ua.kpi.lingualearn.ui.components.SpeakButton
 import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.components.flagOf
+import ua.kpi.lingualearn.ui.theme.CardAccents
+import ua.kpi.lingualearn.ui.theme.Gradients
 import ua.kpi.lingualearn.ui.theme.Success
 
 // ---------------- Список граматичних тем ----------------
@@ -106,31 +114,29 @@ fun GrammarTopicsList(onOpenTopic: (Long) -> Unit, modifier: Modifier = Modifier
 
 @Composable
 private fun TopicRow(item: TopicItem, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    val accent = CardAccents[(item.topic.orderIndex + 3).mod(CardAccents.size)]
+    SoftCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(44.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                }
-            }
+            IconBubble(accent, size = 50.dp, icon = Icons.AutoMirrored.Filled.MenuBook)
             Spacer(Modifier.size(14.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("ТЕМА ${item.topic.orderIndex}", style = MaterialTheme.typography.labelMedium, color = accent)
                 Text(item.topic.title, style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LevelBadge(item.topic.level)
                     if (item.attempts > 0) Text(
                         "  спроб: ${item.attempts}",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             val best = item.bestPercent
             when {
-                best == null -> {}
-                best >= 80 -> Icon(Icons.Filled.CheckCircle, contentDescription = "Пройдено", tint = Success)
-                else -> Box(contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(progress = { best / 100f }, modifier = Modifier.size(36.dp))
+                best == null -> Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.outline)
+                best >= 80 -> IconBubble(Success, size = 40.dp, icon = Icons.Filled.CheckCircle)
+                else -> ProgressRing(best / 100f, size = 42.dp, stroke = 5.dp, color = accent) {
                     Text("$best", style = MaterialTheme.typography.labelSmall)
                 }
             }
@@ -206,18 +212,15 @@ fun GrammarTopicScreen(onBack: () -> Unit, onStart: (Long) -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Text(
-                    topic.rule,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(16.dp),
-                )
+            GradientCard(Gradients.ocean, Modifier.fillMaxWidth()) {
+                Text("💡 Правило", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge)
+                Spacer(Modifier.size(6.dp))
+                Text(topic.rule, style = MaterialTheme.typography.bodyLarge, color = Color.White)
             }
             SectionTitle("Приклади")
             topic.examples.forEach { ex ->
-                Card(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(start = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                SoftCard(Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(ex.sentence, style = MaterialTheme.typography.titleMedium)
                             Text(ex.translation, style = MaterialTheme.typography.bodyMedium,

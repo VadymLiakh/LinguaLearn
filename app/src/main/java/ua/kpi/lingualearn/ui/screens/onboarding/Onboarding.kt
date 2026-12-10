@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -44,10 +45,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -60,6 +63,7 @@ import ua.kpi.lingualearn.shared.SeedData
 import ua.kpi.lingualearn.ui.components.ReminderSettings
 import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.components.flagOf
+import ua.kpi.lingualearn.ui.theme.Gradients
 
 /** Варіанти щоденної цілі: XP і опис навантаження. */
 val GOAL_OPTIONS = listOf(
@@ -177,12 +181,10 @@ private fun StepDots(step: Int, count: Int) {
 @Composable
 private fun WelcomeStep() {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(112.dp)) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.School, contentDescription = null, modifier = Modifier.size(60.dp),
-                    tint = MaterialTheme.colorScheme.primary)
-            }
-        }
+        Box(
+            Modifier.size(120.dp).clip(RoundedCornerShape(40.dp)).background(Gradients.hero),
+            contentAlignment = Alignment.Center,
+        ) { Text("🌍", fontSize = 60.sp) }
     }
     Text("Вітаємо в LinguaLearn!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -266,7 +268,7 @@ private fun GoalStep(
 @Composable
 private fun LevelStep() {
     Text("Визначимо ваш рівень?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-    Text("Короткий тест із 12 питань (2–3 хвилини) підкаже, з якого рівня почати: A1, A2 чи B1.",
+    Text("Адаптивний тест (5–10 хвилин) перевірить граматику, лексику, розуміння речень і читання та визначить рівень від A1 до B2. Що впевненіше відповідаєте, то складніші питання.",
         style = MaterialTheme.typography.bodyLarge)
     Text("Якщо ви тільки починаєте вивчати мову, сміливо переходьте одразу до першого уроку.",
         style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

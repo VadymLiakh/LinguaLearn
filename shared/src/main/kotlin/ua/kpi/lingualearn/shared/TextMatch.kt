@@ -12,6 +12,15 @@ object TextMatch {
         .replace(Regex("\\s+"), " ")
         .trim()
 
+    private val articles = setOf("the", "a", "an", "der", "die", "das", "ein", "eine", "el", "la", "los", "las", "un", "una")
+
+    /** Прибирає артикль на початку: "die Mutter" -> "mutter". Артикль не обов'язковий у відповіді. */
+    fun withoutArticle(s: String): String {
+        val n = normalize(s)
+        val first = n.substringBefore(' ')
+        return if (' ' in n && first in articles) n.substringAfter(' ') else n
+    }
+
     fun levenshtein(a: String, b: String): Int {
         if (a == b) return 0
         if (a.isEmpty()) return b.length
@@ -46,13 +55,14 @@ object TextMatch {
     fun isAccepted(answer: String, expected: String): Boolean {
         val a = normalize(answer)
         if (a.isEmpty()) return false
+        val bare = withoutArticle(answer)
         return expected.split(',', '/', ';').map { normalize(it) }.filter { it.isNotEmpty() }.any { variant ->
             val allowed = variant.length / 6
-            levenshtein(a, variant) <= allowed
+            levenshtein(a, variant) <= allowed || levenshtein(bare, withoutArticle(variant)) <= withoutArticle(variant).length / 6
         }
     }
 
     /** Для вимови: розпізнаний текст може містити кілька гіпотез; приймаємо, якщо схожість >= 0.8. */
     fun pronunciationScore(recognized: List<String>, expected: String): Double =
-        recognized.maxOfOrNull { similarity(it, expected) } ?: 0.0
+        recognized.maxOfOrNull { maxOf(similarity(it, expected), similarity(withoutArticle(it), withoutArticle(expected))) } ?: 0.0
 }

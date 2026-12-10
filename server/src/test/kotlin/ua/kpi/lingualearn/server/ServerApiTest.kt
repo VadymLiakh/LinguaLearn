@@ -88,7 +88,8 @@ class ServerApiTest {
     @Test
     fun `placement test is generated`() = withServer { client ->
         val questions: List<PlacementQuestionDto> = client.get("/api/courses/en/placement").body()
-        assertEquals(12, questions.size)
+        assertEquals(24, questions.size)
+        assertEquals(listOf("A1", "A2", "B1", "B2"), questions.map { it.level }.distinct())
     }
 
     @Test

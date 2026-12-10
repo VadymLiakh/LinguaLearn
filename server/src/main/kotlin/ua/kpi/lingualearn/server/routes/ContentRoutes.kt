@@ -42,9 +42,9 @@ fun Route.contentRoutes(content: ContentRepository) {
         }
         get("/courses/{code}/placement") {
             val code = call.parameters["code"]!!
-            val lessons = content.lessons(code, withWords = true)
-            if (lessons.isEmpty()) throw ApiException(HttpStatusCode.NotFound, "Курс '$code' не знайдено")
-            call.respond(Placement.generate(lessons))
+            val questions = Placement.generate(code)
+            if (questions.isEmpty()) throw ApiException(HttpStatusCode.NotFound, "Курс '$code' не знайдено")
+            call.respond(questions)
         }
     }
 }

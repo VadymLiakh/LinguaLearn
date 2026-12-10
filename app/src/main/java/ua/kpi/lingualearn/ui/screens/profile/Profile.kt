@@ -1,6 +1,8 @@
 package ua.kpi.lingualearn.ui.screens.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,6 +42,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -54,8 +59,10 @@ import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.prefs.UserSettings
 import ua.kpi.lingualearn.data.repository.AuthRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
+import ua.kpi.lingualearn.ui.components.GradientCard
 import ua.kpi.lingualearn.ui.components.ReminderSettings
 import ua.kpi.lingualearn.ui.components.appViewModel
+import ua.kpi.lingualearn.ui.theme.Gradients
 
 data class AuthUiState(val loading: Boolean = false, val error: String? = null, val info: String? = null)
 
@@ -128,16 +135,22 @@ fun ProfileScreen(onBack: () -> Unit) {
         ) {
             val session = settings.session
             if (session != null) {
-                Card(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.AccountCircle, contentDescription = null, modifier = Modifier.size(48.dp),
-                            tint = MaterialTheme.colorScheme.primary)
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text(session.name, style = MaterialTheme.typography.titleMedium)
-                            Text(session.email, style = MaterialTheme.typography.bodyMedium)
-                            Text("Рівень: ${settings.level}", style = MaterialTheme.typography.bodySmall)
+                GradientCard(Gradients.hero, Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(session.name.take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.headlineSmall)
                         }
-                        IconButton(onClick = { vm.logout() }) { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Вийти") }
+                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                            Text(session.name, style = MaterialTheme.typography.titleLarge, color = Color.White)
+                            Text(session.email, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+                            Text("Рівень: ${settings.level}", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                        }
+                        IconButton(onClick = { vm.logout() }) {
+                            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Вийти", tint = Color.White)
+                        }
                     }
                 }
             } else {

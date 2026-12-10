@@ -55,10 +55,7 @@ class CourseRepository(
 
     suspend fun placementQuestions(courseCode: String): List<PlacementQuestionDto> =
         runCatching { network.linguaApi.placement(courseCode) }
-            .getOrElse {
-                val local = dao.lessons(courseCode).map { it.toDto(dao.words(it.id)) }
-                Placement.generate(local)
-            }
+            .getOrElse { Placement.generate(courseCode) }
 
     private suspend fun save(courses: List<CourseDto>, lessons: List<LessonDto>) {
         dao.replaceContent(

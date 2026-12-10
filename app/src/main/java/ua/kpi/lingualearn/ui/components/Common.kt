@@ -1,5 +1,23 @@
 package ua.kpi.lingualearn.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,28 +85,110 @@ fun languageName(code: String) = when (code) {
 
 @Composable
 fun LevelBadge(level: String, modifier: Modifier = Modifier) {
-    val color = when (level) {
-        "A1" -> Color(0xFF43A047)
-        "A2" -> Color(0xFF1E88E5)
-        else -> Color(0xFF8E24AA)
-    }
-    Surface(color = color, shape = MaterialTheme.shapes.small, modifier = modifier) {
+    val color = levelColor(level)
+    Surface(color = color.copy(alpha = 0.15f), shape = CircleShape, modifier = modifier) {
         Text(
             level,
-            color = Color.White,
+            color = color,
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
         )
     }
 }
 
+fun levelColor(level: String): Color = when (level) {
+    "A1" -> Color(0xFF1E9E5A)
+    "A2" -> Color(0xFF1C7ED6)
+    "B1" -> Color(0xFF7048E8)
+    else -> Color(0xFFD6336C)
+}
+
+/** Емодзі для теми уроку (за українською назвою). */
+fun lessonEmoji(title: String): String = when {
+    title.startsWith("Привіт") -> "👋"
+    title.startsWith("Сім") -> "👨‍👩‍👧"
+    title.startsWith("Їжа") -> "🍎"
+    title.startsWith("Міст") -> "🏙️"
+    title.startsWith("Подорож") -> "✈️"
+    title.startsWith("Робот") -> "💼"
+    else -> "📘"
+}
+
+/** Кільце прогресу з товстою заокругленою лінією. */
+@Composable
+fun ProgressRing(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    size: Dp = 72.dp,
+    stroke: Dp = 8.dp,
+    color: Color = MaterialTheme.colorScheme.primary,
+    trackColor: Color = color.copy(alpha = 0.18f),
+    content: @Composable () -> Unit = {},
+) {
+    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), animationSpec = tween(700), label = "ring")
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = stroke.toPx()
+            val arcSize = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
+            val topLeft = androidx.compose.ui.geometry.Offset(w / 2, w / 2)
+            drawArc(trackColor, 0f, 360f, false, topLeft, arcSize, style = Stroke(w))
+            drawArc(color, -90f, 360f * animated, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round))
+        }
+        content()
+    }
+}
+
+/** Картка з градієнтним тлом. */
+@Composable
+fun GradientCard(
+    brush: Brush,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = MaterialTheme.shapes.large
+    Column(
+        modifier
+            .shadow(6.dp, shape, ambientColor = Color(0x335B4CDB), spotColor = Color(0x335B4CDB))
+            .clip(shape)
+            .background(brush)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(18.dp),
+        content = content,
+    )
+}
+
+/** Кругла «бульбашка» з емодзі або іконкою на кольоровому тлі. */
+@Composable
+fun IconBubble(color: Color, modifier: Modifier = Modifier, size: Dp = 48.dp, emoji: String? = null, icon: ImageVector? = null) {
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(size / 3)).background(color.copy(alpha = 0.16f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (emoji != null) Text(emoji, fontSize = (size.value * 0.45f).sp)
+        else if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(size * 0.5f))
+    }
+}
+
+/** Біла картка з тонкою рамкою: основний контейнер у списках. */
+@Composable
+fun SoftCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
+    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    if (onClick != null) Card(onClick = onClick, modifier = modifier, colors = colors, border = border, content = content)
+    else Card(modifier = modifier, colors = colors, border = border, content = content)
+}
+
 @Composable
 fun StatCard(title: String, value: String, icon: ImageVector, tint: Color, modifier: Modifier = Modifier) {
-    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
-            Text(value, style = MaterialTheme.typography.titleLarge)
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SoftCard(modifier = modifier) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBubble(tint, size = 42.dp, icon = icon)
+            Spacer(Modifier.size(12.dp))
+            Column {
+                Text(value, style = MaterialTheme.typography.titleLarge)
+                Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

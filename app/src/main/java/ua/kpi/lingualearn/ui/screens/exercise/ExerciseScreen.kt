@@ -1,38 +1,42 @@
 package ua.kpi.lingualearn.ui.screens.exercise
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -47,25 +51,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
 import ua.kpi.lingualearn.domain.Exercise
 import ua.kpi.lingualearn.speech.rememberSpeechInput
 import ua.kpi.lingualearn.ui.components.EmptyState
 import ua.kpi.lingualearn.ui.components.LoadingBox
+import ua.kpi.lingualearn.ui.components.ProgressRing
+import ua.kpi.lingualearn.ui.components.SoftCard
 import ua.kpi.lingualearn.ui.components.SpeakButton
 import ua.kpi.lingualearn.ui.components.appViewModel
+import ua.kpi.lingualearn.ui.theme.Coral
 import ua.kpi.lingualearn.ui.theme.Error
 import ua.kpi.lingualearn.ui.theme.ErrorContainer
 import ua.kpi.lingualearn.ui.theme.Success
 import ua.kpi.lingualearn.ui.theme.SuccessContainer
+import ua.kpi.lingualearn.ui.theme.Violet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,8 +92,14 @@ fun ExerciseScreen(onClose: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(state.title) },
+            title = { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Закрити") } },
+            actions = {
+                if (!state.loading && !state.finished && state.exercises.isNotEmpty()) {
+                    Text("${state.index + 1} / ${state.exercises.size}", style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp))
+                }
+            },
         )
         when {
             state.loading -> LoadingBox()
@@ -91,9 +107,14 @@ fun ExerciseScreen(onClose: () -> Unit) {
                 "Збережіть слова в перекладачі — вони з'являться тут для повторення.")
             state.finished -> FinishedView(state, onRepeat = { vm.load() }, onClose = onClose)
             else -> {
+                val animatedProgress by animateFloatAsState(state.progress, label = "progress")
                 LinearProgressIndicator(
-                    progress = { state.progress },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(8.dp),
+                    progress = { animatedProgress },
+                    strokeCap = StrokeCap.Round,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(12.dp),
                 )
                 val exercise = state.current ?: return@Column
                 Column(
@@ -169,15 +190,12 @@ private fun WordExerciseBody(
     when (exercise) {
         is Exercise.ChooseTranslation -> {
             Prompt("Оберіть правильний переклад")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(word.term, style = MaterialTheme.typography.headlineMedium)
-                SpeakButton(onSpeak)
-            }
+            WordHero(word.term, word.transcription, onSpeak)
             Options(exercise.options, exercise.correctIndex, state, onSelect)
         }
         is Exercise.ChooseTerm -> {
             Prompt("Як це буде іноземною мовою?")
-            Text(word.translation, style = MaterialTheme.typography.headlineMedium)
+            WordHero(word.translation, "", null)
             Options(exercise.options, exercise.correctIndex, state, onSelect)
         }
         is Exercise.Listening -> {
@@ -194,10 +212,7 @@ private fun WordExerciseBody(
         }
         is Exercise.TypeTranslation -> {
             Prompt("Напишіть переклад українською")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(word.term, style = MaterialTheme.typography.headlineMedium)
-                SpeakButton(onSpeak)
-            }
+            WordHero(word.term, word.transcription, onSpeak)
             OutlinedTextField(
                 value = state.typed,
                 onValueChange = onTyped,
@@ -267,8 +282,9 @@ private fun SentenceBuilderBody(
     // Рядок відповіді.
     Surface(
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp),
     ) {
         FlowRow(
             Modifier.padding(10.dp),
@@ -276,7 +292,7 @@ private fun SentenceBuilderBody(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             state.built.forEachIndexed { pos, tileIndex ->
-                AssistChip(onClick = { onRemove(pos) }, enabled = !answered, label = { Text(exercise.tiles[tileIndex]) })
+                WordTile(exercise.tiles[tileIndex], used = false, enabled = !answered, onClick = { onRemove(pos) })
             }
         }
     }
@@ -289,9 +305,7 @@ private fun SentenceBuilderBody(
     ) {
         exercise.tiles.forEachIndexed { i, tile ->
             val used = i in state.built
-            OutlinedButton(onClick = { onTile(i) }, enabled = !used && !answered) {
-                Text(if (used) " ".repeat(tile.length) else tile, style = MaterialTheme.typography.bodyLarge)
-            }
+            WordTile(tile, used = used, enabled = !used && !answered, onClick = { onTile(i) })
         }
     }
     Button(
@@ -302,9 +316,45 @@ private fun SentenceBuilderBody(
     if (exercise.byEar && !answered) TextButton(onClick = onSkip) { Text("Не можу слухати зараз") }
 }
 
+/** Плитка-слово для складання речення. Використана плитка лишає «тінь» на своєму місці. */
+@Composable
+private fun WordTile(text: String, used: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.small,
+        color = if (used) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(2.dp, if (used) Color.Transparent else MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = if (used) 0.dp else 2.dp,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (used) Color.Transparent else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun WordHero(text: String, transcription: String, onSpeak: (() -> Unit)?) {
+    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(text, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                if (transcription.isNotBlank()) Text(transcription, style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
+            }
+            if (onSpeak != null) FilledIconButton(onClick = onSpeak) {
+                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Озвучити")
+            }
+        }
+    }
+}
+
 @Composable
 private fun Prompt(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text.uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable
@@ -312,65 +362,102 @@ private fun Options(options: List<String>, correctIndex: Int, state: ExerciseUiS
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         options.forEachIndexed { i, option ->
             val answered = state.feedback != null
-            val colors = when {
-                answered && i == correctIndex -> ButtonDefaults.outlinedButtonColors(containerColor = SuccessContainer, contentColor = Success)
-                answered && i == state.selected -> ButtonDefaults.outlinedButtonColors(containerColor = ErrorContainer, contentColor = Error)
-                else -> ButtonDefaults.outlinedButtonColors()
+            val (border, bg, fg) = when {
+                answered && i == correctIndex -> Triple(Success, SuccessContainer, Success)
+                answered && i == state.selected -> Triple(Error, ErrorContainer, Error)
+                else -> Triple(MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.surfaceContainerLowest,
+                    MaterialTheme.colorScheme.onSurface)
             }
-            OutlinedButton(
+            Surface(
                 onClick = { onSelect(i) },
-                enabled = true,
-                colors = colors,
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-            ) { Text(option, style = MaterialTheme.typography.bodyLarge) }
+                shape = MaterialTheme.shapes.medium,
+                color = bg,
+                border = BorderStroke(2.dp, border),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
+            ) {
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(30.dp).clip(RoundedCornerShape(10.dp)).background(border.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("${'A' + i}", style = MaterialTheme.typography.labelLarge, color = fg) }
+                    Spacer(Modifier.size(12.dp))
+                    Text(option, style = MaterialTheme.typography.bodyLarge, color = fg, modifier = Modifier.weight(1f))
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun FeedbackPanel(fb: Feedback, isLast: Boolean, onNext: () -> Unit) {
-    Surface(color = if (fb.correct) SuccessContainer else ErrorContainer, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                if (fb.correct) "Правильно!" else "Неправильно",
-                style = MaterialTheme.typography.titleLarge,
-                color = if (fb.correct) Success else Error,
-            )
-            if (!fb.correct) Text("Правильна відповідь: ${fb.correctAnswer}", color = Color.Black)
-            fb.note?.let { Text(it, color = Color.DarkGray) }
+    val main = if (fb.correct) Success else Error
+    Surface(
+        color = if (fb.correct) SuccessContainer else ErrorContainer,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (fb.correct) "🎉" else "💡", style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.size(10.dp))
+                Text(
+                    if (fb.correct) praise(fb.correctAnswer) else "Не зовсім",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = main,
+                )
+            }
+            if (!fb.correct) Text("Правильна відповідь: ${fb.correctAnswer}", color = Color(0xFF2B2B2B),
+                style = MaterialTheme.typography.bodyLarge)
+            fb.note?.let { Text(it, color = Color(0xFF555555)) }
             Button(
                 onClick = onNext,
-                colors = ButtonDefaults.buttonColors(containerColor = if (fb.correct) Success else Error),
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (isLast) "Завершити" else "Далі") }
+                colors = ButtonDefaults.buttonColors(containerColor = main),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text(if (isLast) "Завершити" else "Далі", style = MaterialTheme.typography.titleMedium) }
         }
     }
 }
 
+private val praises = listOf("Правильно!", "Чудово!", "Так тримати!", "Відмінно!", "Супер!")
+private fun praise(seed: String) = praises[seed.hashCode().mod(praises.size)]
+
 @Composable
 private fun FinishedView(state: ExerciseUiState, onRepeat: () -> Unit, onClose: () -> Unit) {
     val percent = if (state.answeredTotal == 0) 0 else state.correctCount * 100 / state.answeredTotal
+    val (emoji, title, color) = when {
+        percent >= 90 -> Triple("🏆", "Чудово!", Success)
+        percent >= 60 -> Triple("💪", "Добра робота!", Violet)
+        else -> Triple("📖", "Варто повторити", Coral)
+    }
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
     ) {
-        Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = Color(0xFFFFB300), modifier = Modifier.size(80.dp))
-        Text(
-            when {
-                percent >= 90 -> "Чудово!"
-                percent >= 60 -> "Добра робота!"
-                else -> "Варто повторити"
-            },
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Box(contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(progress = { percent / 100f }, modifier = Modifier.size(120.dp), strokeWidth = 10.dp)
-            Text("$percent%", style = MaterialTheme.typography.headlineMedium)
+        Text(emoji, style = MaterialTheme.typography.displaySmall)
+        Text(title, style = MaterialTheme.typography.headlineMedium)
+        ProgressRing(percent / 100f, size = 150.dp, stroke = 14.dp, color = color) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("$percent%", style = MaterialTheme.typography.headlineLarge, color = color)
+                Text("точність", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        Text("Правильних відповідей: ${state.correctCount} з ${state.answeredTotal}", textAlign = TextAlign.Center)
-        Text("+${state.xpEarned} XP", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.secondary)
-        Button(onClick = onRepeat, modifier = Modifier.fillMaxWidth()) { Text("Пройти ще раз") }
-        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Готово") }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ResultChip("✅", "${state.correctCount} з ${state.answeredTotal}", "правильно", Modifier.weight(1f))
+            ResultChip("⚡", "+${state.xpEarned}", "XP", Modifier.weight(1f))
+        }
+        Button(onClick = onRepeat, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Пройти ще раз") }
+        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Готово") }
+    }
+}
+
+@Composable
+private fun ResultChip(emoji: String, value: String, label: String, modifier: Modifier) {
+    SoftCard(modifier) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(emoji, style = MaterialTheme.typography.titleLarge)
+            Text(value, style = MaterialTheme.typography.titleLarge)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
