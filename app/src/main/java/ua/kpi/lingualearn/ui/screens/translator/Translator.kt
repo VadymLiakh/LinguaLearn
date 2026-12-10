@@ -52,6 +52,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ua.kpi.lingualearn.data.repository.DictionaryInfo
 import ua.kpi.lingualearn.data.repository.TranslatorRepository
+import ua.kpi.lingualearn.shared.KeyboardLayout
 import ua.kpi.lingualearn.speech.TtsManager
 import ua.kpi.lingualearn.speech.rememberSpeechInput
 import ua.kpi.lingualearn.ui.components.SpeakButton
@@ -80,7 +81,8 @@ class TranslatorViewModel(
     val state: StateFlow<TranslatorState> = _state
     private var job: Job? = null
 
-    fun setInput(text: String) = _state.update { it.copy(input = text, error = null) }
+    // Український текст, набраний з англійською розкладкою («ghbdsn»), одразу показуємо як «привіт».
+    fun setInput(text: String) = _state.update { it.copy(input = KeyboardLayout.liveFix(text, it.from == "uk"), error = null) }
     fun setFrom(code: String) = _state.update { if (code == it.to) it.copy(from = code, to = it.from) else it.copy(from = code) }
     fun setTo(code: String) = _state.update { if (code == it.from) it.copy(to = code, from = it.to) else it.copy(to = code) }
     fun clear() = _state.update { it.copy(input = "", result = null, dictionary = null, error = null, saved = false) }

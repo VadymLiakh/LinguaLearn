@@ -17,6 +17,7 @@ import ua.kpi.lingualearn.domain.Exercise
 import ua.kpi.lingualearn.domain.ExerciseGenerator
 import ua.kpi.lingualearn.domain.StudyWord
 import ua.kpi.lingualearn.speech.TtsManager
+import ua.kpi.lingualearn.shared.KeyboardLayout
 import ua.kpi.lingualearn.shared.SentenceBuilder
 import ua.kpi.lingualearn.shared.TextMatch
 
@@ -157,13 +158,20 @@ class ExerciseViewModel(
         finishAnswer(option == correctIndex, answer, note = gap?.translation)
     }
 
-    fun onTyped(text: String) = _state.update { it.copy(typed = text) }
+    /** Введення відповіді; латиницю з англійської розкладки одразу перетворюємо на українські літери. */
+    fun onTyped(text: String) = _state.update {
+        val expected = (it.current as? Exercise.TypeTranslation)?.word?.translation.orEmpty()
+        it.copy(typed = KeyboardLayout.liveFix(text, expected.any { c -> c in '\u0400'..'\u04FF' }))
+    }
 
     fun submitTyped() {
         val s = _state.value
         val e = s.current as? Exercise.TypeTranslation ?: return
         if (s.feedback != null || s.typed.isBlank()) return
-        val ok = TextMatch.isAccepted(s.typed, e.word.translation)
+        // Якщо відповідь набрано з англійською розкладкою («ghbdsn»), перекладаємо її в українську («привіт»).
+        val answer = KeyboardLayout.fixForExpected(s.typed, e.word.translation)
+        if (answer != s.typed) _state.update { it.copy(typed = answer) }
+        val ok = TextMatch.isAccepted(answer, e.word.translation)
         finishAnswer(ok, e.word.translation)
     }
 

@@ -80,4 +80,18 @@ class SharedLogicTest {
         val onlyA1 = questions.map { it to if (it.level == "A1") it.correctIndex else (it.correctIndex + 1) % 4 }
         assertEquals(CefrLevel.A1, Placement.evaluate(onlyA1))
     }
+
+    @Test
+    fun `wrong keyboard layout is fixed`() {
+        assertEquals("привіт", KeyboardLayout.toUkrainian("ghbdsn"))
+        assertEquals("до побачення", KeyboardLayout.fixForExpected("lj gj,fxtyyz", "до побачення"))
+        // Українська відповідь і англійський еталон не змінюються.
+        assertEquals("дякую", KeyboardLayout.fixForExpected("дякую", "дякую"))
+        assertEquals("hello", KeyboardLayout.fixForExpected("hello", "hello"))
+        assertTrue(TextMatch.isAccepted(KeyboardLayout.fixForExpected("ldf", "два"), "два"))
+        // Під час набору: латиниця одразу стає кирилицею, але лише коли очікується українська.
+        assertEquals("бабуся", KeyboardLayout.liveFix(",f,ecz", expectUkrainian = true))
+        assertEquals("сім'я", KeyboardLayout.liveFix("csv'z", expectUkrainian = true))
+        assertEquals("hello", KeyboardLayout.liveFix("hello", expectUkrainian = false))
+    }
 }
