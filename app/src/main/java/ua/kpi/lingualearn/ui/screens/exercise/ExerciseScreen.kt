@@ -188,6 +188,9 @@ private fun WordExerciseBody(
                 }
             }
             Options(exercise.options, exercise.correctIndex, state, onSelect)
+            if (state.feedback == null) {
+                TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) { Text("Не можу слухати зараз") }
+            }
         }
         is Exercise.TypeTranslation -> {
             Prompt("Напишіть переклад українською")

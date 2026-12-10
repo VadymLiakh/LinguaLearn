@@ -186,10 +186,29 @@ class ExerciseViewModel(
     }
 
     /** Пропуск вправи (наприклад, якщо на пристрої немає розпізнавання мовлення) — не впливає на результат. */
+    /** Користувач не може зараз слухати (вправи на слух) або говорити (вимова). */
+    private var audioOff = false
+    private var micOff = false
+
+    /**
+     * Пропуск вправи (немає навушників, мікрофона чи розпізнавання мовлення) — не впливає на результат.
+     * Як у Duolingo, після пропуску такі вправи вимикаються до кінця сесії:
+     * аудіювання замінюється вибором слова за перекладом, решта вправ на слух і вимову пропускається.
+     */
     fun skip() {
+        when (val e = _state.value.current) {
+            is Exercise.Listening -> audioOff = true
+            is Exercise.BuildSentence -> if (e.byEar) audioOff = true
+            is Exercise.Speaking -> micOff = true
+            else -> Unit
+        }
         _state.update { it.copy(skipped = it.skipped + 1) }
         next()
     }
+
+    /** Чи треба пропустити вправу, бо користувач вимкнув звук або мікрофон у цій сесії. */
+    private fun unavailable(e: Exercise): Boolean =
+        (audioOff && e is Exercise.BuildSentence && e.byEar) || (micOff && e is Exercise.Speaking)
 
     private fun finishAnswer(correct: Boolean, correctAnswer: String, note: String? = null) {
         val current = _state.value.current ?: return
@@ -207,10 +226,29 @@ class ExerciseViewModel(
 
     fun next() {
         val s = _state.value
-        if (s.index + 1 >= s.exercises.size) {
+        var index = s.index + 1
+        var skipped = s.skipped
+        val exercises = s.exercises.toMutableList()
+        while (index < exercises.size) {
+            val e = exercises[index]
+            when {
+                // Без звуку аудіювання стає вибором слова за перекладом (ті самі варіанти).
+                audioOff && e is Exercise.Listening -> {
+                    exercises[index] = Exercise.ChooseTerm(e.word, e.options, e.correctIndex)
+                    break
+                }
+                unavailable(e) -> { skipped++; index++ }
+                else -> break
+            }
+        }
+        if (index >= exercises.size) {
+            _state.update { it.copy(skipped = skipped) }
             finishSession()
         } else {
-            _state.update { it.copy(index = it.index + 1, selected = null, typed = "", built = emptyList(), feedback = null) }
+            _state.update {
+                it.copy(exercises = exercises, index = index, skipped = skipped, selected = null, typed = "",
+                    built = emptyList(), feedback = null)
+            }
             speakIfListening()
         }
     }
