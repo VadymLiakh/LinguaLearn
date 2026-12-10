@@ -21,7 +21,8 @@ class GrammarRepository(
     suspend fun topic(id: Long): GrammarTopicDto? = dao.topic(id)?.let { it.toDto(dao.items(id)) }
 
     suspend fun ensureSeeded() {
-        if (dao.topicCount() == 0) save(GrammarSeed.topics)
+        // Нові теми з'являються і після оновлення застосунку, а не лише при першому запуску.
+        if (dao.topicCount() < GrammarSeed.topics.size) save(GrammarSeed.topics)
     }
 
     /** Завантажує граматику всіх курсів із сервера; у разі помилки лишається локальна копія. */

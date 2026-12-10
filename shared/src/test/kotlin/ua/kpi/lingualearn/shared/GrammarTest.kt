@@ -43,7 +43,7 @@ class GrammarTest {
     @Test
     fun `grammar seed is consistent`() {
         val topics = GrammarSeed.topics
-        assertEquals(12, topics.size)
+        assertEquals(16, topics.size)
         assertTrue(SeedData.courses.all { c -> GrammarSeed.topicsFor(c.code).isNotEmpty() })
         val itemIds = topics.flatMap { t -> t.sentences.map { it.id } + t.gaps.map { it.id } }
         assertEquals(itemIds.size, itemIds.toSet().size)

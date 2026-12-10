@@ -8,6 +8,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.Spellcheck
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.graphics.vector.ImageVector
+import kotlinx.coroutines.flow.map
+import ua.kpi.lingualearn.data.repository.TranslatorRepository
+import ua.kpi.lingualearn.domain.Achievement
+import ua.kpi.lingualearn.domain.AchievementIcon
+import ua.kpi.lingualearn.domain.AchievementInput
+import ua.kpi.lingualearn.domain.Achievements
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -62,15 +77,38 @@ data class StatsState(
     val learnedWords: Int = 0,
     val unsynced: Int = 0,
     val loggedIn: Boolean = false,
+    val achievements: List<Achievement> = Achievements.compute(AchievementInput()),
 )
 
-class StatsViewModel(private val progress: ProgressRepository, private val settings: SettingsStore) : ViewModel() {
+class StatsViewModel(
+    private val progress: ProgressRepository,
+    private val settings: SettingsStore,
+    translator: TranslatorRepository,
+) : ViewModel() {
     val syncMessage = MutableStateFlow<String?>(null)
 
-    val state: StateFlow<StatsState> = combine(
+    private val base = combine(
         progress.observeStats(), progress.observeLearnedWords(), progress.observeUnsynced(), settings.settings,
     ) { stats, learned, unsynced, s ->
         StatsState(stats, learned, unsynced, s.session != null)
+    }
+
+    val state: StateFlow<StatsState> = combine(
+        base, progress.observeCompletion(), translator.observeSaved().map { it.size },
+    ) { st, (lessons, grammar, perfect), saved ->
+        st.copy(
+            achievements = Achievements.compute(
+                AchievementInput(
+                    totalXp = st.stats.totalXp,
+                    bestStreak = st.stats.bestStreak,
+                    learnedWords = st.learnedWords,
+                    lessonsCompleted = lessons,
+                    grammarCompleted = grammar,
+                    perfectSessions = perfect,
+                    savedWords = saved,
+                ),
+            ),
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsState())
 
     fun sync() = viewModelScope.launch {
@@ -86,7 +124,7 @@ class StatsViewModel(private val progress: ProgressRepository, private val setti
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatsScreen(onProfile: () -> Unit) {
-    val vm = appViewModel { c, _ -> StatsViewModel(c.progress, c.settings) }
+    val vm = appViewModel { c, _ -> StatsViewModel(c.progress, c.settings, c.translator) }
     val state by vm.state.collectAsStateWithLifecycle()
     val message by vm.syncMessage.collectAsStateWithLifecycle()
     val s = state.stats
@@ -120,6 +158,8 @@ fun StatsScreen(onProfile: () -> Unit) {
                 }
             }
 
+            AchievementsSection(state.achievements)
+
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Синхронізація з сервером", style = MaterialTheme.typography.titleMedium)
@@ -137,6 +177,57 @@ fun StatsScreen(onProfile: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun AchievementsSection(items: List<Achievement>) {
+    val unlocked = items.count { it.unlocked }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Досягнення", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text("$unlocked з ${items.size}", style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    // Спочатку відкриті, потім ті, що найближче до виконання.
+    val sorted = items.sortedWith(compareByDescending<Achievement> { it.unlocked }.thenByDescending { it.progress })
+    sorted.chunked(2).forEach { pair ->
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            pair.forEach { AchievementCard(it, Modifier.weight(1f)) }
+            if (pair.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun AchievementCard(a: Achievement, modifier: Modifier = Modifier) {
+    val tint = if (a.unlocked) Amber else MaterialTheme.colorScheme.outline
+    Card(
+        modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = if (a.unlocked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        ),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(iconOf(a.icon), contentDescription = null, tint = tint, modifier = Modifier.size(32.dp))
+            Text(a.title, style = MaterialTheme.typography.titleSmall)
+            Text(a.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!a.unlocked) {
+                LinearProgressIndicator(progress = { a.progress }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                Text("${a.current.coerceAtMost(a.target)} / ${a.target}", style = MaterialTheme.typography.labelSmall)
+            } else {
+                Text("Отримано", style = MaterialTheme.typography.labelSmall, color = Success)
+            }
+        }
+    }
+}
+
+private fun iconOf(icon: AchievementIcon): ImageVector = when (icon) {
+    AchievementIcon.LESSON -> Icons.Filled.School
+    AchievementIcon.STREAK -> Icons.Filled.LocalFireDepartment
+    AchievementIcon.WORDS -> Icons.Filled.Spellcheck
+    AchievementIcon.GRAMMAR -> Icons.AutoMirrored.Filled.MenuBook
+    AchievementIcon.PERFECT -> Icons.Filled.Star
+    AchievementIcon.XP -> Icons.Filled.EmojiEvents
+    AchievementIcon.DICTIONARY -> Icons.Filled.Bookmarks
 }
 
 /** Стовпчикова діаграма, намальована на Canvas (без сторонніх бібліотек). */

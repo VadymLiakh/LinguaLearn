@@ -263,6 +263,57 @@ Ich lerne heute Deutsch. → Heute lerne ich Deutsch.
                 g("Das ist ___ Katze.", "Це кішка.", "eine", "ein", "der"),
             ),
         ),
+        TopicSpec(
+            "Модальні дієслова", "A2",
+            """Модальні дієслова können (могти, вміти), müssen (мусити), wollen (хотіти), dürfen (мати дозвіл) відмінюються неправильно:
+• ich kann, du kannst, er / sie kann, wir können
+• ich muss, du musst, er / sie muss, wir müssen
+• ich will, du willst, er / sie will, wir wollen
+Модальне дієслово стоїть на другому місці, а основне дієслово в інфінітиві переходить у кінець речення (рамкова конструкція): Ich kann gut schwimmen.""",
+            listOf(
+                ex("Ich kann gut schwimmen.", "Я добре вмію плавати."),
+                ex("Du musst heute arbeiten.", "Ти мусиш сьогодні працювати."),
+                ex("Wir wollen ins Kino gehen.", "Ми хочемо піти в кіно."),
+            ),
+            listOf(
+                s("Er kann sehr gut kochen.", "Він дуже добре вміє готувати.", listOf("kocht")),
+                s("Ich muss morgen früh aufstehen.", "Завтра я мушу рано вставати.", listOf("stehe"),
+                    listOf("Morgen muss ich früh aufstehen.")),
+                s("Willst du Tee trinken?", "Хочеш випити чаю?", listOf("trinkst")),
+                s("Wir können hier parken.", "Ми можемо тут паркуватися.", listOf("könnt"), listOf("Hier können wir parken.")),
+            ),
+            listOf(
+                g("Ich ___ Deutsch sprechen.", "Я вмію розмовляти німецькою.", "kann", "kannst", "können"),
+                g("Du ___ mehr schlafen.", "Тобі треба більше спати.", "musst", "muss", "müssen"),
+                g("Er ___ Arzt werden.", "Він хоче стати лікарем.", "will", "willst", "wollen"),
+                g("Wir ___ jetzt gehen.", "Нам треба вже йти.", "müssen", "muss", "musst"),
+            ),
+        ),
+        TopicSpec(
+            "Минулий час Perfekt", "A2",
+            """Perfekt — минулий час, який найчастіше вживають у розмові.
+Будова: haben або sein + Partizip II у кінці речення.
+Partizip II правильних дієслів: ge- + основа + -t (machen → gemacht, kaufen → gekauft).
+Неправильні дієслова мають форму на -en (sehen → gesehen, trinken → getrunken).
+Більшість дієслів утворює Perfekt з haben, а дієслова руху і зміни стану — з sein: Ich bin nach Berlin gefahren.""",
+            listOf(
+                ex("Ich habe einen Film gesehen.", "Я подивився фільм."),
+                ex("Wir sind nach Wien gefahren.", "Ми поїхали до Відня."),
+                ex("Hast du schon gegessen?", "Ти вже поїв?"),
+            ),
+            listOf(
+                s("Ich habe ein Buch gekauft.", "Я купив книжку.", listOf("bin")),
+                s("Sie ist nach Hause gegangen.", "Вона пішла додому.", listOf("hat")),
+                s("Wir haben Kaffee getrunken.", "Ми пили каву.", listOf("trinken")),
+                s("Hast du die Hausaufgaben gemacht?", "Ти зробив домашнє завдання?", listOf("Bist")),
+            ),
+            listOf(
+                g("Ich ___ gestern Fußball gespielt.", "Учора я грав у футбол.", "habe", "bin", "hat"),
+                g("Er ___ nach München gefahren.", "Він поїхав до Мюнхена.", "ist", "hat", "habe"),
+                g("Wir haben Pizza ___.", "Ми їли піцу.", "gegessen", "essen", "gegesst"),
+                g("Habt ihr den Film ___?", "Ви подивилися фільм?", "gesehen", "gesieht", "sehen"),
+            ),
+        ),
     )
 
     private val spanish = listOf(
@@ -339,6 +390,54 @@ Ich lerne heute Deutsch. → Heute lerne ich Deutsch.
                 g("___ chicas cantan.", "Дівчата співають.", "Las", "Los", "La"),
                 g("Quiero ___ manzana.", "Я хочу яблуко.", "una", "un", "unos"),
                 g("___ días son largos.", "Дні довгі.", "Los", "Las", "El"),
+            ),
+        ),
+        TopicSpec(
+            "Майбутнє: ir a + інфінітив", "A2",
+            """Щоб сказати про плани на найближче майбутнє, в іспанській використовують конструкцію ir a + інфінітив («збиратися щось зробити»).
+Форми дієслова ir: voy, vas, va, vamos, vais, van.
+Voy a estudiar. — Я збираюся вчитися. ¿Vas a venir? — Ти прийдеш?
+Слова-маркери: mañana, esta noche, el próximo año.""",
+            listOf(
+                ex("Voy a estudiar esta noche.", "Сьогодні ввечері я буду вчитися."),
+                ex("Mañana vamos a visitar a mis abuelos.", "Завтра ми відвідаємо бабусю й дідуся."),
+                ex("¿Qué vas a hacer?", "Що ти збираєшся робити?"),
+            ),
+            listOf(
+                s("Voy a comprar pan.", "Я збираюся купити хліб.", listOf("Va")),
+                s("Ellos van a viajar a México.", "Вони збираються поїхати до Мексики.", listOf("vamos")),
+                s("¿Vas a venir mañana?", "Ти прийдеш завтра?", listOf("Voy")),
+                s("Nosotros vamos a cocinar la cena.", "Ми збираємося приготувати вечерю.", listOf("van")),
+            ),
+            listOf(
+                g("Yo ___ a leer un libro.", "Я збираюся почитати книжку.", "voy", "va", "vas"),
+                g("Ella ___ a trabajar mañana.", "Вона працюватиме завтра.", "va", "van", "voy"),
+                g("Nosotros ___ a ver una película.", "Ми збираємося подивитися фільм.", "vamos", "van", "vais"),
+                g("¿Tú ___ a estudiar hoy?", "Ти сьогодні вчитимешся?", "vas", "va", "vamos"),
+            ),
+        ),
+        TopicSpec(
+            "Дієслово gustar", "A2",
+            """Дієслово gustar («подобатися») будується так само, як українське «мені подобається»: того, кому подобається, позначає займенник me, te, le, nos, os, les.
+Якщо подобається одна річ або дія — gusta: Me gusta el café. Me gusta bailar.
+Якщо подобаються кілька речей — gustan: Me gustan las manzanas.
+Заперечення: No me gusta el té.""",
+            listOf(
+                ex("Me gusta la música.", "Мені подобається музика."),
+                ex("¿Te gustan los gatos?", "Тобі подобаються коти?"),
+                ex("A ella no le gusta el queso.", "Їй не подобається сир."),
+            ),
+            listOf(
+                s("Me gusta mucho el chocolate.", "Мені дуже подобається шоколад.", listOf("gustan")),
+                s("Nos gustan las películas.", "Нам подобаються фільми.", listOf("gusta")),
+                s("¿Te gusta bailar?", "Тобі подобається танцювати?", listOf("gustan")),
+                s("No me gusta el café.", "Мені не подобається кава.", listOf("te")),
+            ),
+            listOf(
+                g("Me ___ los libros.", "Мені подобаються книжки.", "gustan", "gusta", "gusto"),
+                g("¿Te ___ el té?", "Тобі подобається чай?", "gusta", "gustan", "gustas"),
+                g("A mi hermano ___ gusta el fútbol.", "Моєму братові подобається футбол.", "le", "me", "les"),
+                g("___ gusta viajar.", "Нам подобається подорожувати.", "Nos", "Les", "Me"),
             ),
         ),
     )

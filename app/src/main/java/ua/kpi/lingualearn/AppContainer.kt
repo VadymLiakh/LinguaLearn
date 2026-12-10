@@ -4,6 +4,8 @@ import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ua.kpi.lingualearn.data.local.AppDatabase
 import ua.kpi.lingualearn.data.prefs.SettingsStore
@@ -14,6 +16,7 @@ import ua.kpi.lingualearn.data.repository.GrammarRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.data.repository.TranslatorRepository
 import ua.kpi.lingualearn.shared.SeedData
+import ua.kpi.lingualearn.reminder.ReminderScheduler
 import ua.kpi.lingualearn.speech.TtsManager
 
 /**
@@ -42,6 +45,14 @@ class AppContainer(context: Context) {
                 network.token.set(s.session?.token)
                 tts.speechRate = s.speechRate
             }
+        }
+        // Розклад нагадування завжди відповідає налаштуванням (зміна в профілі чи на вітальних екранах).
+        val appContext = context.applicationContext
+        appScope.launch {
+            settings.settings
+                .map { Triple(it.reminderEnabled, it.reminderHour, it.reminderMinute) }
+                .distinctUntilChanged()
+                .collect { (enabled, h, m) -> ReminderScheduler.schedule(appContext, enabled, h, m) }
         }
         appScope.launch {
             courses.ensureSeeded()

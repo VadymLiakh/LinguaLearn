@@ -118,6 +118,26 @@ object SeedData {
             w("Markt", "ринок", "[maʁkt]", "Der Markt ist am Samstag."),
             w("Museum", "музей", "[muˈzeːʊm]", "Das Museum ist geschlossen."),
         )),
+        LessonSpec("Подорожі", "Reisen", "A2", listOf(
+            w("Fahrkarte", "квиток", "[ˈfaːɐ̯kaʁtə]", "Ich brauche eine Fahrkarte nach Berlin."),
+            w("Koffer", "валіза", "[ˈkɔfɐ]", "Mein Koffer ist sehr schwer."),
+            w("Flughafen", "аеропорт", "[ˈfluːkhaːfn̩]", "Der Flughafen ist weit weg."),
+            w("Reisepass", "паспорт", "[ˈʁaɪ̯zəpas]", "Hast du deinen Reisepass?"),
+            w("Hotel", "готель", "[hoˈtɛl]", "Das Hotel liegt im Zentrum."),
+            w("Zug", "потяг", "[tsuːk]", "Der Zug fährt um acht Uhr."),
+            w("Karte", "мапа", "[ˈkaʁtə]", "Wir brauchen eine Karte der Stadt."),
+            w("Urlaub", "відпустка", "[ˈuːɐ̯laʊ̯p]", "Im Sommer machen wir Urlaub."),
+        )),
+        LessonSpec("Робота і навчання", "Arbeit und Studium", "B1", listOf(
+            w("Erfahrung", "досвід", "[ɛɐ̯ˈfaːʁʊŋ]", "Sie hat viel Erfahrung."),
+            w("Bewerbung", "заява на роботу", "[bəˈvɛʁbʊŋ]", "Ich schreibe eine Bewerbung."),
+            w("Kollege", "колега", "[kɔˈleːɡə]", "Mein Kollege hilft mir oft."),
+            w("Prüfung", "іспит", "[ˈpʁyːfʊŋ]", "Die Prüfung ist am Montag."),
+            w("Gehalt", "зарплата", "[ɡəˈhalt]", "Das Gehalt ist gut."),
+            w("Vorlesung", "лекція", "[ˈfoːɐ̯leːzʊŋ]", "Die Vorlesung beginnt um neun."),
+            w("Termin", "зустріч, запис", "[tɛʁˈmiːn]", "Ich habe morgen einen Termin."),
+            w("verbessern", "покращувати", "[fɛɐ̯ˈbɛsɐn]", "Ich will mein Deutsch verbessern."),
+        )),
     )
 
     private val spanish = listOf(
@@ -151,14 +171,44 @@ object SeedData {
             w("sopa", "суп", "[ˈsopa]", "La sopa está caliente."),
             w("té", "чай", "[te]", "¿Quieres té?"),
         )),
+        LessonSpec("Місто", "Ciudad", "A2", listOf(
+            w("calle", "вулиця", "[ˈkaʎe]", "La tienda está en esta calle."),
+            w("estación", "вокзал", "[estaˈθjon]", "La estación está cerca."),
+            w("biblioteca", "бібліотека", "[biβljoˈteka]", "Estudio en la biblioteca."),
+            w("hospital", "лікарня", "[ospiˈtal]", "El hospital es nuevo."),
+            w("puente", "міст", "[ˈpwente]", "El puente es muy antiguo."),
+            w("plaza", "площа", "[ˈplaθa]", "Hay un concierto en la plaza."),
+            w("mercado", "ринок", "[meɾˈkaðo]", "Compro fruta en el mercado."),
+            w("museo", "музей", "[muˈseo]", "El museo abre a las diez."),
+        )),
+        LessonSpec("Подорожі", "Viajes", "A2", listOf(
+            w("billete", "квиток", "[biˈʎete]", "Necesito un billete a Madrid."),
+            w("maleta", "валіза", "[maˈleta]", "Mi maleta es muy pesada."),
+            w("aeropuerto", "аеропорт", "[aeɾoˈpweɾto]", "El aeropuerto está lejos."),
+            w("pasaporte", "паспорт", "[pasaˈpoɾte]", "¿Tienes tu pasaporte?"),
+            w("hotel", "готель", "[oˈtel]", "El hotel está en el centro."),
+            w("tren", "потяг", "[tɾen]", "El tren sale a las ocho."),
+            w("mapa", "мапа", "[ˈmapa]", "Necesitamos un mapa de la ciudad."),
+            w("vacaciones", "канікули, відпустка", "[bakaˈθjones]", "En verano vamos de vacaciones."),
+        )),
+        LessonSpec("Робота і навчання", "Trabajo y estudios", "B1", listOf(
+            w("experiencia", "досвід", "[ekspeˈɾjenθja]", "Ella tiene mucha experiencia."),
+            w("entrevista", "співбесіда", "[entɾeˈβista]", "Mañana tengo una entrevista."),
+            w("compañero", "колега", "[kompaˈɲeɾo]", "Mi compañero me ayuda mucho."),
+            w("examen", "іспит", "[ekˈsamen]", "El examen es el lunes."),
+            w("sueldo", "зарплата", "[ˈsweldo]", "El sueldo es bueno."),
+            w("conocimiento", "знання", "[konoθiˈmjento]", "El conocimiento es poder."),
+            w("empresa", "компанія", "[emˈpɾesa]", "La empresa tiene cien empleados."),
+            w("mejorar", "покращувати", "[mexoˈɾaɾ]", "Quiero mejorar mi español."),
+        )),
     )
 
     private data class CourseSpec(val code: String, val title: String, val description: String, val lessons: List<LessonSpec>)
 
     private val courseSpecs = listOf(
         CourseSpec("en", "Англійська", "Базова лексика англійської мови від A1 до B1", english),
-        CourseSpec("de", "Німецька", "Перші кроки в німецькій мові (A1–A2)", german),
-        CourseSpec("es", "Іспанська", "Іспанська для початківців (A1)", spanish),
+        CourseSpec("de", "Німецька", "Німецька мова від перших слів до B1", german),
+        CourseSpec("es", "Іспанська", "Іспанська мова від перших слів до B1", spanish),
     )
 
     const val NATIVE_CODE = "uk"

@@ -8,6 +8,7 @@ import ua.kpi.lingualearn.data.local.ResultEntity
 import ua.kpi.lingualearn.data.local.TopicProgress
 import ua.kpi.lingualearn.data.local.WordProgressEntity
 import ua.kpi.lingualearn.data.remote.NetworkModule
+import ua.kpi.lingualearn.domain.Achievements
 import ua.kpi.lingualearn.shared.GrammarSeed
 import ua.kpi.lingualearn.shared.Stats
 import ua.kpi.lingualearn.shared.StatsDto
@@ -37,6 +38,13 @@ class ProgressRepository(
     }
 
     fun observeLessonProgress(courseCode: String): Flow<List<LessonProgress>> = dao.observeLessonProgress(courseCode)
+
+    /** Кількість уроків і тем, пройдених на 80%+, і сесій без помилок — для досягнень. */
+    fun observeCompletion(): Flow<Triple<Int, Int, Int>> = dao.observeResults().map { list ->
+        fun passed(type: String) = list.filter { it.exerciseType == type && it.total > 0 && it.lessonId != null &&
+            it.correct * 100 / it.total >= Achievements.PASS_PERCENT }.map { it.lessonId }.distinct().size
+        Triple(passed("LESSON"), passed("GRAMMAR"), list.count { it.total > 0 && it.correct == it.total })
+    }
 
     fun observeTopicProgress(courseCode: String): Flow<List<TopicProgress>> = dao.observeTopicProgress(courseCode)
 

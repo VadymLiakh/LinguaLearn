@@ -3,6 +3,7 @@ package ua.kpi.lingualearn.data.prefs
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -23,6 +24,12 @@ data class UserSettings(
     val level: String,
     val speechRate: Float,
     val session: Session?,
+    /** Чи пройдено вітальні екрани при першому запуску. */
+    val onboarded: Boolean = true,
+    /** Щоденне нагадування про заняття і його час. */
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 19,
+    val reminderMinute: Int = 0,
 )
 
 /** Налаштування користувача та сесія (JWT-токен) у Jetpack DataStore. */
@@ -38,6 +45,10 @@ class SettingsStore(private val context: Context) {
         val DAILY_GOAL = intPreferencesKey("daily_goal")
         val LEVEL = stringPreferencesKey("level")
         val SPEECH_RATE = floatPreferencesKey("speech_rate")
+        val ONBOARDED = booleanPreferencesKey("onboarded")
+        val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
+        val REMINDER_HOUR = intPreferencesKey("reminder_hour")
+        val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
     }
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { p ->
@@ -54,6 +65,10 @@ class SettingsStore(private val context: Context) {
                 name = p[Keys.NAME].orEmpty(),
                 email = p[Keys.EMAIL].orEmpty(),
             ),
+            onboarded = p[Keys.ONBOARDED] ?: false,
+            reminderEnabled = p[Keys.REMINDER_ENABLED] ?: false,
+            reminderHour = p[Keys.REMINDER_HOUR] ?: 19,
+            reminderMinute = p[Keys.REMINDER_MINUTE] ?: 0,
         )
     }
 
@@ -78,6 +93,13 @@ class SettingsStore(private val context: Context) {
     suspend fun setDailyGoal(xp: Int) = context.dataStore.edit { it[Keys.DAILY_GOAL] = xp }
     suspend fun setLevel(level: String) = context.dataStore.edit { it[Keys.LEVEL] = level }
     suspend fun setSpeechRate(rate: Float) = context.dataStore.edit { it[Keys.SPEECH_RATE] = rate }
+    suspend fun setOnboarded(done: Boolean) = context.dataStore.edit { it[Keys.ONBOARDED] = done }
+
+    suspend fun setReminder(enabled: Boolean, hour: Int, minute: Int) = context.dataStore.edit {
+        it[Keys.REMINDER_ENABLED] = enabled
+        it[Keys.REMINDER_HOUR] = hour.coerceIn(0, 23)
+        it[Keys.REMINDER_MINUTE] = minute.coerceIn(0, 59)
+    }
 
     companion object {
         /** 10.0.2.2 — адреса комп'ютера-хоста з емулятора Android. */

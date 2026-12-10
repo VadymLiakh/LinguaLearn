@@ -32,21 +32,27 @@ object DatabaseFactory {
                 UsersTable, CoursesTable, LessonsTable, WordsTable, ResultsTable,
                 GrammarTopicsTable, GrammarItemsTable,
             )
-            seedIfEmpty()
-            seedGrammarIfEmpty()
+            seedMissing()
         }
         return db
     }
 
-    private fun seedIfEmpty() {
-        if (CoursesTable.selectAll().count() > 0) return
-        CoursesTable.batchInsert(SeedData.courses) { c ->
+    /**
+     * Додає вбудований контент, якого ще немає в БД (за первинним ключем).
+     * Так нові уроки і граматичні теми з'являються і в базі, створеній попередньою версією сервера,
+     * а наявні записи та дані користувачів не змінюються.
+     */
+    private fun seedMissing() {
+        val courseCodes = CoursesTable.selectAll().map { it[CoursesTable.code] }.toSet()
+        CoursesTable.batchInsert(SeedData.courses.filter { it.code !in courseCodes }) { c ->
             this[CoursesTable.code] = c.code
             this[CoursesTable.title] = c.title
             this[CoursesTable.nativeCode] = c.nativeCode
             this[CoursesTable.description] = c.description
         }
-        LessonsTable.batchInsert(SeedData.lessons) { l ->
+        val lessonIds = LessonsTable.selectAll().map { it[LessonsTable.id] }.toSet()
+        val newLessons = SeedData.lessons.filter { it.id !in lessonIds }
+        LessonsTable.batchInsert(newLessons) { l ->
             this[LessonsTable.id] = l.id
             this[LessonsTable.courseCode] = l.courseCode
             this[LessonsTable.orderIndex] = l.orderIndex
@@ -54,7 +60,7 @@ object DatabaseFactory {
             this[LessonsTable.topic] = l.topic
             this[LessonsTable.level] = l.level
         }
-        WordsTable.batchInsert(SeedData.lessons.flatMap { l -> l.words.map { l.id to it } }) { (lessonId, w) ->
+        WordsTable.batchInsert(newLessons.flatMap { l -> l.words.map { l.id to it } }) { (lessonId, w) ->
             this[WordsTable.id] = w.id
             this[WordsTable.lessonId] = lessonId
             this[WordsTable.term] = w.term
@@ -63,13 +69,9 @@ object DatabaseFactory {
             this[WordsTable.example] = w.example
             this[WordsTable.level] = w.level
         }
-    }
-
-    /** Граматичні теми додаються окремо, щоб оновити і вже створену раніше БД. */
-    private fun seedGrammarIfEmpty() {
-        if (GrammarTopicsTable.selectAll().count() > 0) return
-        val topics = GrammarSeed.topics
-        GrammarTopicsTable.batchInsert(topics) { t ->
+        val topicIds = GrammarTopicsTable.selectAll().map { it[GrammarTopicsTable.id] }.toSet()
+        val newTopics = GrammarSeed.topics.filter { it.id !in topicIds }
+        GrammarTopicsTable.batchInsert(newTopics) { t ->
             this[GrammarTopicsTable.id] = t.id
             this[GrammarTopicsTable.courseCode] = t.courseCode
             this[GrammarTopicsTable.orderIndex] = t.orderIndex
@@ -77,7 +79,7 @@ object DatabaseFactory {
             this[GrammarTopicsTable.level] = t.level
             this[GrammarTopicsTable.rule] = t.rule
         }
-        GrammarItemsTable.batchInsert(GrammarRows.fromTopics(topics)) { r ->
+        GrammarItemsTable.batchInsert(GrammarRows.fromTopics(newTopics)) { r ->
             this[GrammarItemsTable.id] = r.id
             this[GrammarItemsTable.topicId] = r.topicId
             this[GrammarItemsTable.kind] = r.kind

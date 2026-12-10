@@ -95,7 +95,10 @@ class ExerciseViewModel(
             val lesson = courses.lesson(id)
             courseCode = lesson?.courseCode ?: courseCode
             val words = courses.words(id).map { it.toStudyWord(courseCode) }
-            Triple(lesson?.title ?: "Урок", words, courses.wordsOfCourse(courseCode).map { it.toStudyWord(courseCode) })
+            // Неправильні варіанти беремо зі слів того самого уроку, щоб вони відповідали темі.
+            // Лише якщо слів в уроці замало, добираємо їх з усього курсу.
+            val pool = if (words.size >= 4) words else courses.wordsOfCourse(courseCode).map { it.toStudyWord(courseCode) }
+            Triple(lesson?.title ?: "Урок", words, pool)
         }
         val wordExercises = generator.generate(words, pool, count = if (mode == "review") minOf(10, words.size * 2) else 10)
         // В уроці після вправ на слова — побудова речень із прикладів (на слух).

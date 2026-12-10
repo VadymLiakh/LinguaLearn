@@ -15,7 +15,14 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ua.kpi.lingualearn.ui.components.appContainer
+import ua.kpi.lingualearn.ui.screens.onboarding.OnboardingScreen
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -76,6 +83,21 @@ private val topLevel = listOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LinguaRoot(navController: NavHostController = rememberNavController()) {
+    // При першому запуску замість основного інтерфейсу показуються вітальні екрани.
+    val settingsFlow = appContainer().settings.settings
+    val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = null)
+    var openPlacement by rememberSaveable { mutableStateOf(false) }
+    val current = settings ?: return
+    if (!current.onboarded) {
+        OnboardingScreen(onFinished = { placement -> openPlacement = placement })
+        return
+    }
+    LaunchedEffect(openPlacement) {
+        if (openPlacement) {
+            navController.navigate(Routes.PLACEMENT)
+            openPlacement = false
+        }
+    }
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
     val showBottomBar = topLevel.any { it.route == destination?.route }

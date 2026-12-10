@@ -7,7 +7,11 @@ import org.junit.Test
 import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.domain.Exercise
 import ua.kpi.lingualearn.domain.ExerciseGenerator
+import ua.kpi.lingualearn.domain.AchievementInput
+import ua.kpi.lingualearn.domain.Achievements
 import ua.kpi.lingualearn.domain.Leitner
+import ua.kpi.lingualearn.reminder.ReminderTime
+import java.util.TimeZone
 import ua.kpi.lingualearn.domain.StudyWord
 import ua.kpi.lingualearn.shared.GrammarSeed
 import ua.kpi.lingualearn.shared.SentenceBuilder
@@ -88,6 +92,33 @@ class DomainTest {
         // Складене з плиток у правильному порядку речення приймається.
         assertTrue(SentenceBuilder.isCorrect(SentenceBuilder.tokenize(e.target), e.target))
         assertEquals(e.tiles.sorted(), listOf("Hello", "how", "are", "you").sorted())
+    }
+
+    @Test
+    fun achievementsUnlockByThresholds() {
+        val none = Achievements.compute(AchievementInput())
+        assertTrue(none.none { it.unlocked })
+        val some = Achievements.compute(AchievementInput(lessonsCompleted = 1, bestStreak = 7, learnedWords = 30, totalXp = 500))
+            .associateBy { it.id }
+        assertTrue(some.getValue("first_lesson").unlocked)
+        assertTrue(!some.getValue("lessons_5").unlocked)
+        assertEquals(0.2f, some.getValue("lessons_5").progress, 0.001f)
+        assertTrue(some.getValue("streak_3").unlocked && some.getValue("streak_7").unlocked)
+        assertTrue(some.getValue("words_25").unlocked && !some.getValue("words_100").unlocked)
+        assertEquals(0.5f, some.getValue("xp_1000").progress, 0.001f)
+    }
+
+    @Test
+    fun reminderDelayIsComputedForTodayOrTomorrow() {
+        val utc = TimeZone.getTimeZone("UTC")
+        val base = 1_765_324_800_000L          // 2025-12-10 00:00 UTC
+        val hour = 3_600_000L
+        // Зараз 10:00, нагадування о 19:00 → через 9 годин.
+        assertEquals(9 * hour, ReminderTime.millisUntil(base + 10 * hour, 19, 0, utc))
+        // Зараз 20:00 → наступного дня о 19:00, через 23 години.
+        assertEquals(23 * hour, ReminderTime.millisUntil(base + 20 * hour, 19, 0, utc))
+        // Рівно 19:00 → наступна доба.
+        assertEquals(24 * hour, ReminderTime.millisUntil(base + 19 * hour, 19, 0, utc))
     }
 
     @Test

@@ -34,9 +34,12 @@ class CourseRepository(
 
     suspend fun wordsOfCourse(courseCode: String): List<WordEntity> = dao.wordsOfCourse(courseCode)
 
-    /** При першому запуску заповнює БД вбудованим контентом, щоб застосунок працював без сервера. */
+    /**
+     * Заповнює БД вбудованим контентом, щоб застосунок працював без сервера.
+     * Виконується при кожному запуску (upsert), тому після оновлення застосунку з'являються нові уроки.
+     */
     suspend fun ensureSeeded() {
-        if (dao.courseCount() == 0) save(SeedData.courses, SeedData.lessons)
+        save(SeedData.courses, SeedData.lessons)
     }
 
     /** Завантажує свіжий контент із сервера. У разі помилки залишається локальний кеш. */

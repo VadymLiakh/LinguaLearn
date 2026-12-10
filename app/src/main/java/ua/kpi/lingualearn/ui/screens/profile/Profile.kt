@@ -54,6 +54,7 @@ import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.prefs.UserSettings
 import ua.kpi.lingualearn.data.repository.AuthRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
+import ua.kpi.lingualearn.ui.components.ReminderSettings
 import ua.kpi.lingualearn.ui.components.appViewModel
 
 data class AuthUiState(val loading: Boolean = false, val error: String? = null, val info: String? = null)
@@ -104,6 +105,8 @@ class ProfileViewModel(
 
     fun setGoal(xp: Int) = viewModelScope.launch { settings.setDailyGoal(xp) }
     fun setRate(rate: Float) = viewModelScope.launch { settings.setSpeechRate(rate) }
+    fun setReminder(enabled: Boolean, hour: Int, minute: Int) = viewModelScope.launch { settings.setReminder(enabled, hour, minute) }
+    fun restartOnboarding() = viewModelScope.launch { settings.setOnboarded(false) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -153,6 +156,13 @@ fun ProfileScreen(onBack: () -> Unit) {
             Text("Швидкість озвучення: ${"%.1f".format(rate)}×")
             Slider(value = rate, onValueChange = { rate = it }, valueRange = 0.5f..1.5f, steps = 9,
                 onValueChangeFinished = { vm.setRate(rate) })
+            ReminderSettings(
+                enabled = settings.reminderEnabled,
+                hour = settings.reminderHour,
+                minute = settings.reminderMinute,
+                onChange = { e, h, m -> vm.setReminder(e, h, m) },
+            )
+            OutlinedButton(onClick = { vm.restartOnboarding() }) { Text("Змінити мову курсу і ціль (вітальні екрани)") }
 
             HorizontalDivider()
             Text("Сервер", style = MaterialTheme.typography.titleMedium)
