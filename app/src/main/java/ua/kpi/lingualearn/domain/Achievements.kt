@@ -2,6 +2,7 @@ package ua.kpi.lingualearn.domain
 
 /** Дані, з яких обчислюються досягнення. */
 data class AchievementInput(
+    val sessions: Int = 0,             // будь-які завершені сесії вправ
     val totalXp: Int = 0,
     val bestStreak: Int = 0,
     val learnedWords: Int = 0,
@@ -30,7 +31,8 @@ object Achievements {
     const val PASS_PERCENT = 80
 
     fun compute(i: AchievementInput): List<Achievement> = listOf(
-        Achievement("first_lesson", "Перший крок", "Пройдіть перший урок на 80%+", AchievementIcon.LESSON, i.lessonsCompleted, 1),
+        Achievement("first_session", "Перший крок", "Завершіть першу сесію вправ", AchievementIcon.LESSON, i.sessions, 1),
+        Achievement("first_lesson", "Урок засвоєно", "Пройдіть урок на 80%+", AchievementIcon.LESSON, i.lessonsCompleted, 1),
         Achievement("lessons_5", "Старанний учень", "Пройдіть 5 уроків", AchievementIcon.LESSON, i.lessonsCompleted, 5),
         Achievement("grammar_1", "Граматик", "Пройдіть граматичну тему на 80%+", AchievementIcon.GRAMMAR, i.grammarCompleted, 1),
         Achievement("grammar_5", "Знавець правил", "Пройдіть 5 граматичних тем", AchievementIcon.GRAMMAR, i.grammarCompleted, 5),

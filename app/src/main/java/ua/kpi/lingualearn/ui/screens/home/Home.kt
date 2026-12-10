@@ -40,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -179,10 +181,21 @@ fun HomeScreen(
             // Вибір мови курсу
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.courses.forEach { c ->
+                    // Три чипи ділять ширину порівну, текст не переноситься на другий рядок.
                     FilterChip(
                         selected = c.code == state.courseCode,
                         onClick = { vm.selectCourse(c.code) },
-                        label = { Text("${flagOf(c.code)} ${c.title}") },
+                        label = {
+                            Text(
+                                "${flagOf(c.code)} ${c.title}",
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }

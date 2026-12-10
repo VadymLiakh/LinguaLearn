@@ -99,6 +99,7 @@ class StatsViewModel(
         st.copy(
             achievements = Achievements.compute(
                 AchievementInput(
+                    sessions = st.stats.totalExercises,
                     totalXp = st.stats.totalXp,
                     bestStreak = st.stats.bestStreak,
                     learnedWords = st.learnedWords,

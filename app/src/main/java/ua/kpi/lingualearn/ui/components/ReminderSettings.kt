@@ -5,6 +5,7 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,9 +56,13 @@ fun ReminderSettings(
         Icon(Icons.Filled.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text("Щоденне нагадування", style = MaterialTheme.typography.bodyLarge)
-            TextButton(onClick = { showPicker = true }, enabled = enabled, modifier = Modifier.padding(0.dp)) {
-                Text("о %02d:%02d — змінити".format(hour, minute))
-            }
+            // Текст вирівняно із заголовком: без внутрішнього відступу кнопки.
+            Text(
+                if (enabled) "о %02d:%02d · змінити час".format(hour, minute) else "вимкнено",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clickable(enabled = enabled) { showPicker = true }.padding(vertical = 4.dp),
+            )
         }
         Switch(
             checked = enabled,
