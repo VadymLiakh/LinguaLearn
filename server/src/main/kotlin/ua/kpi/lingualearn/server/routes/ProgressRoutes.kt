@@ -21,8 +21,10 @@ fun Route.progressRoutes(progress: ProgressRepository) {
             post("/sync") {
                 val req = call.receive<SyncRequest>()
                 if (req.results.size > ResultRules.MAX_BATCH) throw ApiException(HttpStatusCode.PayloadTooLarge, "Забагато записів в одному запиті")
-                if (!req.results.all(ResultRules::isValid)) throw ApiException(HttpStatusCode.BadRequest, "Некоректні дані результату")
-                call.respond(progress.saveResults(call.userId(), req.results))
+                // Кожен запис перевіряється окремо: один некоректний не блокує решту.
+                val valid = req.results.filter(ResultRules::isValid)
+                val saved = progress.saveResults(call.userId(), valid)
+                call.respond(saved.copy(rejected = req.results.size - valid.size))
             }
             get("/results") {
                 call.respond(progress.results(call.userId()))

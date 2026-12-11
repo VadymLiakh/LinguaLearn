@@ -68,8 +68,10 @@ data class PlacementQuestionDto(
 @Serializable
 data class ResultDto(
     val clientId: String,      // UUID, згенерований на пристрої: захист від дублювання при повторній синхронізації
-    val lessonId: Long?,
-    val exerciseType: String,  // LESSON, PLACEMENT, REVIEW
+    // null для тесту рівня, повторення і заліку. Значення за замовчуванням потрібне, бо застосунок
+    // не надсилає null-поля (explicitNulls = false), і без нього сервер не розбирав такий запит.
+    val lessonId: Long? = null,
+    val exerciseType: String,  // LESSON, GRAMMAR, REVIEW, EXAM, PLACEMENT
     val correct: Int,
     val total: Int,
     val xp: Int,
@@ -81,7 +83,8 @@ data class ResultDto(
 data class SyncRequest(val results: List<ResultDto>)
 
 @Serializable
-data class SyncResponse(val accepted: Int, val duplicates: Int)
+/** [rejected] — записи з некоректними даними: їх не збережено, але й повторно надсилати не треба. */
+data class SyncResponse(val accepted: Int, val duplicates: Int, val rejected: Int = 0)
 
 @Serializable
 data class DayStatDto(val day: String, val xp: Int, val exercises: Int)

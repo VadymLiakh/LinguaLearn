@@ -14,6 +14,8 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import ua.kpi.lingualearn.shared.AuthResponse
 import ua.kpi.lingualearn.shared.CourseDto
 import ua.kpi.lingualearn.shared.GrammarSeed
@@ -191,25 +193,32 @@ class ServerApiTest {
     }
 
     @Test
-    fun `invalid result is rejected`() = withServer { client ->
+    fun `sync accepts every result type the app sends and skips invalid ones`() = withServer { client ->
         val auth = client.register()
-        val r = client.post("/api/progress/sync") {
+        val now = System.currentTimeMillis()
+        val batch = listOf(
+            ResultDto("a1", 101, "LESSON", 8, 8, 100, 60, now),
+            ResultDto("a2", 151, "GRAMMAR", 7, 8, 90, 50, now),
+            ResultDto("a3", null, "REVIEW", 5, 10, 50, 40, now),
+            ResultDto("a4", null, "EXAM", 16, 18, 160, 70, now),
+            ResultDto("a5", null, "PLACEMENT", 3, 6, 30, 90, now),
+            ResultDto("bad1", null, "LESSON", 9, 8, 0, 0, now),
+            ResultDto("bad2", null, "UNKNOWN", 1, 8, 10, 0, now),
+            ResultDto("x".repeat(100), null, "LESSON", 1, 8, 10, 0, now),
+            ResultDto("bad4", null, "LESSON", 1, 8, -10, 0, now),
+        )
+        // Тіло формується так само, як у застосунку: null-поля не надсилаються.
+        val appJson = Json { explicitNulls = false }
+        val resp = client.post("/api/progress/sync") {
             bearerAuth(auth.token)
             contentType(ContentType.Application.Json)
-            setBody(SyncRequest(listOf(ResultDto("x", null, "LESSON", 9, 8, 0, 0, 0))))
+            setBody(appJson.encodeToString(SyncRequest(batch)))
         }
-        assertEquals(HttpStatusCode.BadRequest, r.status)
-        for (bad in listOf(
-            ResultDto("x", null, "LESSON", 1, 8, -10, 0, 0),
-            ResultDto("x", null, "UNKNOWN", 1, 8, 10, 0, 0),
-            ResultDto("x".repeat(100), null, "LESSON", 1, 8, 10, 0, 0),
-        )) {
-            val resp = client.post("/api/progress/sync") {
-                bearerAuth(auth.token)
-                contentType(ContentType.Application.Json)
-                setBody(SyncRequest(listOf(bad)))
-            }
-            assertEquals(HttpStatusCode.BadRequest, resp.status)
-        }
+        assertEquals(HttpStatusCode.OK, resp.status)
+        val body: SyncResponse = resp.body()
+        assertEquals(5, body.accepted)
+        assertEquals(4, body.rejected)
+        val saved: List<ResultDto> = client.get("/api/progress/results") { bearerAuth(auth.token) }.body()
+        assertEquals(setOf("a1", "a2", "a3", "a4", "a5"), saved.map { it.clientId }.toSet())
     }
 }
