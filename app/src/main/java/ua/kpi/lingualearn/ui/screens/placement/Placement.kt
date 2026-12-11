@@ -52,6 +52,7 @@ import ua.kpi.lingualearn.shared.CefrLevel
 import ua.kpi.lingualearn.shared.Placement
 import ua.kpi.lingualearn.shared.PlacementBank
 import ua.kpi.lingualearn.shared.PlacementQuestionDto
+import ua.kpi.lingualearn.ui.components.rememberExitGuard
 import ua.kpi.lingualearn.ui.components.GradientCard
 import ua.kpi.lingualearn.ui.components.LevelBadge
 import ua.kpi.lingualearn.ui.components.LoadingBox
@@ -143,10 +144,12 @@ fun PlacementScreen(onDone: () -> Unit) {
     val vm = appViewModel { c, _ -> PlacementViewModel(c.courses, c.progress, c.settings, c.path) }
     val state by vm.state.collectAsStateWithLifecycle()
 
+    val close = rememberExitGuard(active = state.result == null && state.answers.isNotEmpty(), onExit = onDone)
+
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text("Тест рівня: ${languageName(state.courseCode)}") },
-            navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.Close, contentDescription = "Закрити") } },
+            navigationIcon = { IconButton(onClick = close) { Icon(Icons.Filled.Close, contentDescription = "Закрити") } },
         )
         when {
             state.loading -> LoadingBox()

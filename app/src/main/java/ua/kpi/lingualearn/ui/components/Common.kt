@@ -1,5 +1,6 @@
 package ua.kpi.lingualearn.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -10,7 +11,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -231,4 +237,24 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composab
         Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         action?.invoke()
     }
+}
+
+/**
+ * Захист від випадкового виходу з незавершеної сесії: поки [active], кнопка «Закрити» і системна «Назад»
+ * спершу питають підтвердження. Повертає дію для кнопки «Закрити».
+ */
+@Composable
+fun rememberExitGuard(active: Boolean, onExit: () -> Unit): () -> Unit {
+    var ask by remember { mutableStateOf(false) }
+    BackHandler(enabled = active) { ask = true }
+    if (ask) {
+        AlertDialog(
+            onDismissRequest = { ask = false },
+            title = { Text("Вийти?") },
+            text = { Text("Відповіді цієї сесії не збережуться.") },
+            confirmButton = { TextButton(onClick = { ask = false; onExit() }) { Text("Вийти") } },
+            dismissButton = { TextButton(onClick = { ask = false }) { Text("Продовжити") } },
+        )
+    }
+    return { if (active) ask = true else onExit() }
 }

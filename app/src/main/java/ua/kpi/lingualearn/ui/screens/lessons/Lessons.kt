@@ -59,6 +59,7 @@ import ua.kpi.lingualearn.domain.PathStep
 import ua.kpi.lingualearn.domain.PathUnit
 import ua.kpi.lingualearn.ui.components.IconBubble
 import ua.kpi.lingualearn.ui.components.LevelBadge
+import ua.kpi.lingualearn.ui.components.LoadingBox
 import ua.kpi.lingualearn.ui.components.ProgressRing
 import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.components.flagOf
@@ -67,7 +68,8 @@ import ua.kpi.lingualearn.ui.components.lessonEmoji
 import ua.kpi.lingualearn.ui.theme.CardAccents
 import ua.kpi.lingualearn.ui.theme.Success
 
-data class UnitsState(val courseCode: String = "en", val units: List<PathUnit> = emptyList())
+/** [loaded] = false, поки дані ще не прийшли: тоді список не малюється, щоб не скидалась позиція прокрутки. */
+data class UnitsState(val courseCode: String = "en", val units: List<PathUnit> = emptyList(), val loaded: Boolean = false)
 
 /** Розділи курсу: кожен розділ поєднує тему слів і граматику, розділи відкриваються по черзі. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -80,7 +82,7 @@ class LessonsViewModel(
     val refreshing = MutableStateFlow(false)
 
     val state: StateFlow<UnitsState> = settings.settings.map { it.courseCode }.flatMapLatest { code ->
-        path.observe(code).map { UnitsState(code, it) }
+        path.observe(code).map { UnitsState(code, it, loaded = true) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UnitsState())
 
     fun refresh() = viewModelScope.launch {
@@ -100,6 +102,10 @@ fun LessonsScreen(onOpenLesson: (Long) -> Unit, onOpenGrammar: (Long) -> Unit, o
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("${flagOf(state.courseCode)} ${languageName(state.courseCode)}: розділи") })
+        if (!state.loaded) {
+            LoadingBox()
+            return@Column
+        }
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),

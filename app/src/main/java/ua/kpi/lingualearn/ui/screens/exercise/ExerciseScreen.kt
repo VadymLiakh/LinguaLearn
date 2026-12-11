@@ -62,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ua.kpi.lingualearn.domain.Exercise
 import ua.kpi.lingualearn.domain.LearningPath
 import ua.kpi.lingualearn.speech.rememberSpeechInput
+import ua.kpi.lingualearn.ui.components.rememberExitGuard
 import ua.kpi.lingualearn.ui.components.EmptyState
 import ua.kpi.lingualearn.ui.components.LoadingBox
 import ua.kpi.lingualearn.ui.components.ProgressRing
@@ -88,10 +89,13 @@ fun ExerciseScreen(onClose: () -> Unit) {
         },
     )
 
+    val started = !state.finished && (state.index > 0 || state.feedback != null)
+    val close = rememberExitGuard(active = started, onExit = onClose)
+
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Закрити") } },
+            navigationIcon = { IconButton(onClick = close) { Icon(Icons.Filled.Close, contentDescription = "Закрити") } },
             actions = {
                 if (!state.loading && !state.finished && state.exercises.isNotEmpty()) {
                     Text("${state.index + 1} / ${state.exercises.size}", style = MaterialTheme.typography.labelLarge,
