@@ -13,6 +13,7 @@ import ua.kpi.lingualearn.data.remote.NetworkModule
 import ua.kpi.lingualearn.data.repository.AuthRepository
 import ua.kpi.lingualearn.data.repository.CourseRepository
 import ua.kpi.lingualearn.data.repository.GrammarRepository
+import ua.kpi.lingualearn.data.repository.PathRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.data.repository.TranslatorRepository
 import ua.kpi.lingualearn.shared.SeedData
@@ -36,6 +37,7 @@ class AppContainer(context: Context) {
     val auth = AuthRepository(network, settings)
     val progress = ProgressRepository(database.progressDao(), network)
     val translator = TranslatorRepository(network, database.savedWordDao())
+    val path = PathRepository(courses, grammar, progress, settings)
 
     init {
         // Тримаємо мережевий модуль і TTS у відповідності до налаштувань.

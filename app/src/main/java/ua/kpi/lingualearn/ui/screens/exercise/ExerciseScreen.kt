@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ua.kpi.lingualearn.domain.Exercise
+import ua.kpi.lingualearn.domain.LearningPath
 import ua.kpi.lingualearn.speech.rememberSpeechInput
 import ua.kpi.lingualearn.ui.components.EmptyState
 import ua.kpi.lingualearn.ui.components.LoadingBox
@@ -80,7 +81,7 @@ import ua.kpi.lingualearn.ui.theme.Violet
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseScreen(onClose: () -> Unit) {
-    val vm = appViewModel { c, h -> ExerciseViewModel(h, c.courses, c.grammar, c.progress, c.translator, c.settings, c.tts) }
+    val vm = appViewModel { c, h -> ExerciseViewModel(h, c.courses, c.grammar, c.progress, c.translator, c.settings, c.tts, c.path) }
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val speechInput = rememberSpeechInput(
@@ -435,7 +436,22 @@ private fun FinishedView(state: ExerciseUiState, onRepeat: () -> Unit, onClose: 
         verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
     ) {
         Text(emoji, style = MaterialTheme.typography.displaySmall)
-        Text(title, style = MaterialTheme.typography.headlineMedium)
+        Text(
+            when (state.examPassed) {
+                true -> "Залік складено!"
+                false -> "Залік не складено"
+                null -> title
+            },
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        state.examPassed?.let { passed ->
+            Text(
+                if (passed) "Попередні розділи зараховано, новий розділ відкрито."
+                else "Потрібно щонайменше ${LearningPath.PASS_PERCENT}%. Повторіть попередні розділи або спробуйте ще раз.",
+                textAlign = TextAlign.Center,
+                color = if (passed) Success else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         ProgressRing(percent / 100f, size = 150.dp, stroke = 14.dp, color = color) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$percent%", style = MaterialTheme.typography.headlineLarge, color = color)

@@ -74,6 +74,16 @@ class SettingsStore(private val context: Context) {
 
     suspend fun current(): UserSettings = settings.first()
 
+    /** Скільки перших розділів шляху зараховано тестом (окремо для кожного курсу). */
+    fun skippedUnits(courseCode: String): Flow<Int> = context.dataStore.data.map { it[skipKey(courseCode)] ?: 0 }
+
+    /** Зараховує перші [count] розділів курсу; менше значення не зменшує вже зарахованого. */
+    suspend fun raiseSkippedUnits(courseCode: String, count: Int) = context.dataStore.edit {
+        if ((it[skipKey(courseCode)] ?: 0) < count) it[skipKey(courseCode)] = count
+    }
+
+    private fun skipKey(courseCode: String) = intPreferencesKey("path_skip_$courseCode")
+
     suspend fun saveSession(session: Session) = context.dataStore.edit {
         it[Keys.TOKEN] = session.token
         it[Keys.USER_ID] = session.userId.toString()

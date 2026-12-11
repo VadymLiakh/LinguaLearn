@@ -10,11 +10,14 @@ import kotlinx.coroutines.launch
 import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.repository.CourseRepository
 import ua.kpi.lingualearn.data.repository.GrammarRepository
+import ua.kpi.lingualearn.data.repository.PathRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.data.repository.TranslatorRepository
 import ua.kpi.lingualearn.data.repository.toStudyWord
 import ua.kpi.lingualearn.domain.Exercise
 import ua.kpi.lingualearn.domain.ExerciseGenerator
+import ua.kpi.lingualearn.domain.LearningPath
+import ua.kpi.lingualearn.domain.PathStep
 import ua.kpi.lingualearn.domain.StudyWord
 import ua.kpi.lingualearn.speech.TtsManager
 import ua.kpi.lingualearn.shared.KeyboardLayout
@@ -38,6 +41,8 @@ data class ExerciseUiState(
     val finished: Boolean = false,
     val xpEarned: Int = 0,
     val empty: Boolean = false,
+    /** Для заліку екстерном: чи складено (null — інший режим). */
+    val examPassed: Boolean? = null,
 ) {
     val current: Exercise? get() = exercises.getOrNull(index)
     val answeredTotal: Int get() = exercises.size - skipped
@@ -56,6 +61,7 @@ class ExerciseViewModel(
     private val translator: TranslatorRepository,
     private val settings: SettingsStore,
     private val tts: TtsManager,
+    private val path: PathRepository,
     private val generator: ExerciseGenerator = ExerciseGenerator(),
 ) : ViewModel() {
 
@@ -76,6 +82,13 @@ class ExerciseViewModel(
         answers.clear()
         startedAt = System.currentTimeMillis()
         courseCode = settings.current().courseCode
+        if (mode == "exam") {
+            val exercises = examExercises(id.toInt())
+            _state.value = ExerciseUiState(
+                loading = false, title = "Залік екстерном", exercises = exercises, empty = exercises.isEmpty(),
+            )
+            return@launch
+        }
         if (mode == "grammar") {
             val topic = grammar.topic(id)
             courseCode = topic?.courseCode ?: courseCode
@@ -106,6 +119,28 @@ class ExerciseViewModel(
         val exercises = if (mode == "lesson") wordExercises + generator.sentencesFromExamples(words, 2) else wordExercises
         _state.value = ExerciseUiState(loading = false, title = title, exercises = exercises, empty = exercises.isEmpty())
         speakIfListening()
+    }
+
+    /**
+     * Залік екстерном для відкриття розділу [target]: з кожного незарахованого розділу перед ним
+     * по два завдання на слова і по два на граматику (без аудіо, щоб скласти можна було будь-де).
+     */
+    private suspend fun examExercises(target: Int): List<Exercise> {
+        val units = LearningPath.unitsToTest(path.current(courseCode), target)
+        return units.flatMap { unit ->
+            unit.steps.flatMap { step ->
+                when (step.kind) {
+                    PathStep.Kind.WORDS -> {
+                        val words = courses.words(step.id).map { it.toStudyWord(courseCode) }
+                        generator.generate(words, words, count = LearningPath.CHECKPOINT_WORDS_PER_UNIT,
+                            includeSpeaking = false, includeListening = false)
+                    }
+                    PathStep.Kind.GRAMMAR -> grammar.topic(step.id)
+                        ?.let { generator.grammar(it, courseCode).filterIsInstance<Exercise.FillGap>() }
+                        .orEmpty().take(LearningPath.CHECKPOINT_GAPS_PER_UNIT)
+                }
+            }
+        }
     }
 
     fun speak(word: StudyWord) { tts.speak(word.term, word.lang) }
@@ -265,11 +300,12 @@ class ExerciseViewModel(
         val s = _state.value
         val duration = ((System.currentTimeMillis() - startedAt) / 1000).toInt()
         val xp = progress.saveResult(
-            lessonId = if (mode == "review") null else id,
+            lessonId = if (mode == "review" || mode == "exam") null else id,
             courseCode = courseCode,
             type = when (mode) {
                 "lesson" -> "LESSON"
                 "grammar" -> "GRAMMAR"
+                "exam" -> "EXAM"
                 else -> "REVIEW"
             },
             correct = s.correctCount,
@@ -280,7 +316,12 @@ class ExerciseViewModel(
             "lesson" -> progress.updateWordProgress(answers)
             "review" -> translator.applyReview(answers.mapKeys { -it.key })
         }
-        _state.update { it.copy(finished = true, xpEarned = xp, feedback = null) }
+        val examPassed = if (mode == "exam") {
+            val passed = s.answeredTotal > 0 && s.correctCount * 100 / s.answeredTotal >= LearningPath.PASS_PERCENT
+            if (passed) settings.raiseSkippedUnits(courseCode, id.toInt() - 1)
+            passed
+        } else null
+        _state.update { it.copy(finished = true, xpEarned = xp, feedback = null, examPassed = examPassed) }
         if (settings.current().session != null) progress.sync(courseCode)
     }
 }

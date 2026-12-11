@@ -64,6 +64,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ua.kpi.lingualearn.data.local.CourseEntity
@@ -71,8 +72,11 @@ import ua.kpi.lingualearn.data.local.LessonEntity
 import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.repository.CourseRepository
 import ua.kpi.lingualearn.data.repository.DataSource
+import ua.kpi.lingualearn.data.repository.PathRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.data.repository.TranslatorRepository
+import ua.kpi.lingualearn.domain.PathStep
+import ua.kpi.lingualearn.domain.PathUnit
 import ua.kpi.lingualearn.ui.components.GradientCard
 import ua.kpi.lingualearn.ui.components.IconBubble
 import ua.kpi.lingualearn.ui.components.LevelBadge
@@ -99,9 +103,9 @@ data class HomeState(
     val dailyGoal: Int = 50,
     val streak: Int = 0,
     val totalXp: Int = 0,
-    val nextLesson: LessonEntity? = null,
-    val completedLessons: Int = 0,
-    val totalLessons: Int = 0,
+    val currentUnit: PathUnit? = null,
+    val completedUnits: Int = 0,
+    val totalUnits: Int = 0,
     val dueWords: Int = 0,
 )
 
@@ -111,24 +115,20 @@ class HomeViewModel(
     private val courses: CourseRepository,
     progress: ProgressRepository,
     translator: TranslatorRepository,
+    path: PathRepository,
 ) : ViewModel() {
 
     val offline = MutableStateFlow(false)
 
-    private val lessonsInfo = settings.settings.flatMapLatest { s ->
-        combine(courses.observeLessons(s.courseCode), progress.observeLessonProgress(s.courseCode)) { lessons, prog ->
-            val done = prog.filter { it.bestPercent >= 80 }.map { it.lessonId }.toSet()
-            Triple(lessons.firstOrNull { it.id !in done } ?: lessons.firstOrNull(), done.size, lessons.size)
-        }
-    }
+    private val unitsInfo = settings.settings.map { it.courseCode }.flatMapLatest { code -> path.observe(code) }
 
     val state: StateFlow<HomeState> = combine(
         settings.settings,
         courses.observeCourses(),
         progress.observeStats(),
         progress.observeTodayXp(),
-        combine(lessonsInfo, translator.observeDueCount()) { a, b -> a to b },
-    ) { s, courseList, stats, today, (info, due) ->
+        combine(unitsInfo, translator.observeDueCount()) { a, b -> a to b },
+    ) { s, courseList, stats, today, (units, due) ->
         HomeState(
             userName = s.session?.name,
             courses = courseList,
@@ -138,9 +138,9 @@ class HomeViewModel(
             dailyGoal = s.dailyGoalXp,
             streak = stats.currentStreak,
             totalXp = stats.totalXp,
-            nextLesson = info.first,
-            completedLessons = info.second,
-            totalLessons = info.third,
+            currentUnit = units.firstOrNull { it.status == PathUnit.Status.CURRENT },
+            completedUnits = units.count { it.status == PathUnit.Status.DONE },
+            totalUnits = units.size,
             dueWords = due,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
@@ -160,12 +160,12 @@ fun HomeScreen(
     onOpenLesson: (Long) -> Unit,
     onOpenLessons: () -> Unit,
     onPlacement: () -> Unit,
-    onGrammar: () -> Unit,
+    onOpenTopic: (Long) -> Unit,
     onReview: () -> Unit,
     onTranslator: () -> Unit,
     onProfile: () -> Unit,
 ) {
-    val vm = appViewModel { c, _ -> HomeViewModel(c.settings, c.courses, c.progress, c.translator) }
+    val vm = appViewModel { c, _ -> HomeViewModel(c.settings, c.courses, c.progress, c.translator, c.path) }
     val state by vm.state.collectAsStateWithLifecycle()
     val offline by vm.offline.collectAsStateWithLifecycle()
 
@@ -245,28 +245,37 @@ fun HomeScreen(
             }
         }
 
-        // Продовжити навчання
-        state.nextLesson?.let { lesson ->
-            SoftCard(Modifier.fillMaxWidth(), onClick = { onOpenLesson(lesson.id) }) {
+        // Продовжити навчання: наступний крок поточного розділу
+        state.currentUnit?.let { unit ->
+            val step = unit.nextStep
+            val open = {
+                step?.let { if (it.kind == PathStep.Kind.WORDS) onOpenLesson(it.id) else onOpenTopic(it.id) }
+                Unit
+            }
+            SoftCard(Modifier.fillMaxWidth(), onClick = open) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBubble(Teal, size = 56.dp, emoji = lessonEmoji(lesson.title))
+                    IconBubble(Teal, size = 56.dp, emoji = lessonEmoji(unit.title))
                     Spacer(Modifier.size(14.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("ПРОДОВЖИТИ", style = MaterialTheme.typography.labelMedium, color = Teal)
-                        Text("Урок ${lesson.orderIndex}. ${lesson.title}", style = MaterialTheme.typography.titleMedium)
+                        Text("РОЗДІЛ ${unit.number} · ${unit.title.uppercase()}", style = MaterialTheme.typography.labelMedium,
+                            color = Teal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            step?.let { (if (it.kind == PathStep.Kind.WORDS) "Слова: " else "Граматика: ") + it.title }.orEmpty(),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
                         LinearProgressIndicator(
-                            progress = { if (state.totalLessons == 0) 0f else state.completedLessons.toFloat() / state.totalLessons },
+                            progress = { if (state.totalUnits == 0) 0f else state.completedUnits.toFloat() / state.totalUnits },
                             color = Teal,
                             trackColor = Teal.copy(alpha = 0.18f),
                             strokeCap = StrokeCap.Round,
                             modifier = Modifier.fillMaxWidth().height(6.dp),
                         )
-                        Text("Пройдено ${state.completedLessons} з ${state.totalLessons} уроків",
+                        Text("Зараховано ${state.completedUnits} з ${state.totalUnits} розділів",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Spacer(Modifier.size(10.dp))
                     FilledIconButton(
-                        onClick = { onOpenLesson(lesson.id) },
+                        onClick = open,
                         colors = IconButtonDefaults.filledIconButtonColors(containerColor = Teal),
                         modifier = Modifier.size(48.dp),
                     ) { Icon(Icons.Filled.PlayArrow, contentDescription = "Почати") }
@@ -281,15 +290,14 @@ fun HomeScreen(
 
         Text("Тренування", style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ActionTile("📚", Violet, "Уроки", "Слова за темами A1–B1", onOpenLessons, Modifier.weight(1f))
-            ActionTile("🧩", Sky, "Граматика", "Правила і побудова речень", onGrammar, Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ActionTile("📚", Violet, "Розділи курсу", "Слова і граматика A1–B1", onOpenLessons, Modifier.weight(1f))
             ActionTile("🔁", Teal, "Повторення",
                 if (state.dueWords > 0) "${state.dueWords} слів чекають" else "Ваш словник", onReview, Modifier.weight(1f))
-            ActionTile("🎯", Coral, "Тест рівня", "Адаптивний, A1–B2", onPlacement, Modifier.weight(1f))
         }
-        ActionTile("🌍", Pink, "Перекладач", "Переклад, озвучення і голосовий ввід", onTranslator, Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ActionTile("🎯", Coral, "Тест рівня", "Адаптивний, A1–B2", onPlacement, Modifier.weight(1f))
+            ActionTile("🌍", Pink, "Перекладач", "Переклад і озвучення", onTranslator, Modifier.weight(1f))
+        }
         Spacer(Modifier.height(4.dp))
     }
 }

@@ -47,7 +47,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.repository.CourseRepository
+import ua.kpi.lingualearn.data.repository.PathRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
+import ua.kpi.lingualearn.domain.LearningPath
 import ua.kpi.lingualearn.shared.CefrLevel
 import ua.kpi.lingualearn.shared.Placement
 import ua.kpi.lingualearn.shared.PlacementBank
@@ -71,6 +73,8 @@ data class PlacementState(
     val selected: Int? = null,
     val answers: List<Int> = emptyList(),
     val result: CefrLevel? = null,
+    /** Скільки перших розділів курсу зараховано за результатом тесту. */
+    val creditedUnits: Int = 0,
 ) {
     val current: PlacementQuestionDto? get() = questions.getOrNull(index)
     val currentLevel: CefrLevel get() = CefrLevel.parse(current?.level ?: questions.lastOrNull()?.level ?: "A1")
@@ -93,6 +97,7 @@ class PlacementViewModel(
     private val courses: CourseRepository,
     private val progress: ProgressRepository,
     private val settings: SettingsStore,
+    private val path: PathRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(PlacementState())
     val state: StateFlow<PlacementState> = _state
@@ -124,6 +129,9 @@ class PlacementViewModel(
         _state.update { it.copy(answers = answers, selected = null, result = level) }
         viewModelScope.launch {
             settings.setLevel(level.name)
+            val credited = LearningPath.unitsBelowLevel(path.current(s.courseCode), level)
+            if (credited > 0) settings.raiseSkippedUnits(s.courseCode, credited)
+            _state.update { it.copy(creditedUnits = credited) }
             val correct = answered.count { (q, a) -> q.correctIndex == a }
             progress.saveResult(null, s.courseCode, "PLACEMENT", correct, answered.size,
                 ((System.currentTimeMillis() - startedAt) / 1000).toInt())
@@ -134,7 +142,7 @@ class PlacementViewModel(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlacementScreen(onDone: () -> Unit) {
-    val vm = appViewModel { c, _ -> PlacementViewModel(c.courses, c.progress, c.settings) }
+    val vm = appViewModel { c, _ -> PlacementViewModel(c.courses, c.progress, c.settings, c.path) }
     val state by vm.state.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
@@ -237,6 +245,15 @@ private fun PlacementResult(state: PlacementState, onDone: () -> Unit) {
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge,
         )
+        if (state.creditedUnits > 0) {
+            Text(
+                (if (state.creditedUnits == 1) "Розділ 1 зараховано" else "Розділи 1–${state.creditedUnits} зараховано") +
+                    " автоматично, можна починати з розділу ${state.creditedUnits + 1}.",
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Success,
+            )
+        }
         // Результат по кожному рівню, до якого дійшов тест.
         SoftCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

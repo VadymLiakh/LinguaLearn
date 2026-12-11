@@ -314,6 +314,31 @@ Partizip II правильних дієслів: ge- + основа + -t (machen
                 g("Habt ihr den Film ___?", "Ви подивилися фільм?", "gesehen", "gesieht", "sehen"),
             ),
         ),
+        TopicSpec(
+            "Підрядні речення: weil і dass", "B1",
+            """Сполучники weil (бо, тому що) і dass (що) починають підрядне речення. Перед ними завжди ставиться кома.
+У підрядному реченні відмінюване дієслово стоїть у самому кінці:
+• Ich lerne Deutsch, weil ich in Berlin arbeite.
+• Ich weiß, dass du müde bist.
+Якщо є модальне дієслово або Perfekt, у кінці стоїть саме відмінювана форма: …, weil ich arbeiten muss. …, dass er gekommen ist.""",
+            listOf(
+                ex("Ich bleibe zu Hause, weil ich krank bin.", "Я залишаюся вдома, бо я хворий."),
+                ex("Ich glaube, dass er recht hat.", "Я думаю, що він має рацію."),
+                ex("Sie sagt, dass sie morgen kommt.", "Вона каже, що прийде завтра."),
+            ),
+            listOf(
+                s("Ich komme nicht, weil ich arbeiten muss.", "Я не прийду, бо мушу працювати.", listOf("denn")),
+                s("Er sagt, dass er keine Zeit hat.", "Він каже, що не має часу.", listOf("hatte")),
+                s("Ich hoffe, dass du kommst.", "Я сподіваюся, що ти прийдеш.", listOf("kommt")),
+                s("Wir lernen viel, weil die Prüfung schwer ist.", "Ми багато вчимося, бо іспит складний.", listOf("sind")),
+            ),
+            listOf(
+                g("Ich trinke Kaffee, weil ich müde ___.", "Я п'ю каву, бо я втомився.", "bin", "ist", "sein"),
+                g("Ich weiß, ___ er in Wien wohnt.", "Я знаю, що він живе у Відні.", "dass", "weil", "denn"),
+                g("Sie lernt Deutsch, weil sie in Deutschland ___ will.", "Вона вчить німецьку, бо хоче працювати в Німеччині.", "arbeiten", "arbeitet", "gearbeitet"),
+                g("Er sagt, dass er gestern im Kino ___.", "Він каже, що вчора був у кіно.", "war", "ist", "sein"),
+            ),
+        ),
     )
 
     private val spanish = listOf(
@@ -438,6 +463,32 @@ Voy a estudiar. — Я збираюся вчитися. ¿Vas a venir? — Ти 
                 g("¿Te ___ el té?", "Тобі подобається чай?", "gusta", "gustan", "gustas"),
                 g("A mi hermano ___ gusta el fútbol.", "Моєму братові подобається футбол.", "le", "me", "les"),
                 g("___ gusta viajar.", "Нам подобається подорожувати.", "Nos", "Les", "Me"),
+            ),
+        ),
+        TopicSpec(
+            "Pretérito perfecto: he hablado", "B1",
+            """Pretérito perfecto описує дії, які сталися в період, що ще триває (hoy, esta semana, este año), і досвід (nunca, ya, todavía no).
+Будова: haber + participio.
+• Форми haber: he, has, ha, hemos, habéis, han.
+• Participio: -ar → -ado (hablar → hablado), -er / -ir → -ido (comer → comido, vivir → vivido).
+Неправильні: hacer → hecho, ver → visto, decir → dicho, escribir → escrito, volver → vuelto.""",
+            listOf(
+                ex("Hoy he trabajado mucho.", "Сьогодні я багато працював."),
+                ex("¿Has estado en España?", "Ти бував в Іспанії?"),
+                ex("Todavía no hemos comido.", "Ми ще не їли."),
+            ),
+            listOf(
+                s("Esta semana he leído un libro.", "Цього тижня я прочитав книжку.", listOf("leí"),
+                    listOf("He leído un libro esta semana.")),
+                s("¿Has visto esta película?", "Ти бачив цей фільм?", listOf("ha")),
+                s("Nunca hemos estado en México.", "Ми ніколи не були в Мексиці.", listOf("han")),
+                s("Mis padres han vuelto a casa.", "Мої батьки повернулися додому.", listOf("volvido")),
+            ),
+            listOf(
+                g("Hoy ___ comido paella.", "Сьогодні я їв паелью.", "he", "ha", "has"),
+                g("¿Qué has ___ este fin de semana?", "Що ти робив на цих вихідних?", "hecho", "hacido", "hace"),
+                g("Ellos ___ viajado mucho este año.", "Цього року вони багато подорожували.", "han", "ha", "hemos"),
+                g("Todavía no he ___ la carta.", "Я ще не написав листа.", "escrito", "escribido", "escribo"),
             ),
         ),
     )

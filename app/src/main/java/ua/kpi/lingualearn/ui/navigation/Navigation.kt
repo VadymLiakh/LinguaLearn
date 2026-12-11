@@ -68,13 +68,14 @@ object Routes {
     fun grammarTopic(id: Long) = "grammar/$id"
     fun grammarExercise(id: Long) = "exercise/grammar/$id"
     const val REVIEW = "exercise/review/0"
+    fun exam(unit: Int) = "exercise/exam/$unit"
 }
 
 private data class TopLevel(val route: String, val label: String, val icon: ImageVector)
 
 private val topLevel = listOf(
     TopLevel(Routes.HOME, "Головна", Icons.Filled.Home),
-    TopLevel(Routes.LESSONS, "Уроки", Icons.Filled.School),
+    TopLevel(Routes.LESSONS, "Розділи", Icons.Filled.School),
     TopLevel(Routes.TRANSLATOR, "Переклад", Icons.Filled.Translate),
     TopLevel(Routes.WORDS, "Словник", Icons.Filled.Bookmarks),
     TopLevel(Routes.STATS, "Прогрес", Icons.Filled.BarChart),
@@ -134,7 +135,7 @@ fun LinguaRoot(navController: NavHostController = rememberNavController()) {
                     onOpenLesson = { navController.navigate(Routes.lesson(it)) },
                     onOpenLessons = { navController.navigate(Routes.LESSONS) },
                     onPlacement = { navController.navigate(Routes.PLACEMENT) },
-                    onGrammar = { navController.navigate(Routes.GRAMMAR) },
+                    onOpenTopic = { navController.navigate(Routes.grammarTopic(it)) },
                     onReview = { navController.navigate(Routes.REVIEW) },
                     onTranslator = { navController.navigate(Routes.TRANSLATOR) },
                     onProfile = { navController.navigate(Routes.PROFILE) },
@@ -144,6 +145,7 @@ fun LinguaRoot(navController: NavHostController = rememberNavController()) {
                 LessonsScreen(
                     onOpenLesson = { navController.navigate(Routes.lesson(it)) },
                     onOpenGrammar = { navController.navigate(Routes.grammarTopic(it)) },
+                    onExam = { navController.navigate(Routes.exam(it)) },
                 )
             }
             composable(Routes.TRANSLATOR) { TranslatorScreen() }
