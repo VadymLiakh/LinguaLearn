@@ -125,7 +125,7 @@ class ExerciseGenerator(private val random: Random = Random.Default) {
                 Exercise.BuildSentence(
                     key = w.id, lang = w.lang, target = w.example, alternatives = emptyList(), translation = "",
                     tiles = SentenceBuilder.tiles(w.example, random = random),
-                    hint = "Слово уроку: ${w.term} — ${w.translation}",
+                    hint = "Слово теми: ${w.term} — ${w.translation}",
                 )
             }
 

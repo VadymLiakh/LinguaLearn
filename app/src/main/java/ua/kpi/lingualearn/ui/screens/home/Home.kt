@@ -268,7 +268,7 @@ fun HomeScreen(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard("днів поспіль", state.streak.toString(), Icons.Filled.LocalFireDepartment, Coral, Modifier.weight(1f))
+            StatCard(LearningPath.pluralUk(state.streak, "день поспіль", "дні поспіль", "днів поспіль"), state.streak.toString(), Icons.Filled.LocalFireDepartment, Coral, Modifier.weight(1f))
             StatCard("всього XP", state.totalXp.toString(), Icons.Filled.EmojiEvents, Amber, Modifier.weight(1f))
         }
 

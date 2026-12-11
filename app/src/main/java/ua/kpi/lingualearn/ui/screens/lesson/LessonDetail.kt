@@ -54,6 +54,7 @@ import ua.kpi.lingualearn.data.local.LessonEntity
 import ua.kpi.lingualearn.data.local.WordEntity
 import ua.kpi.lingualearn.data.repository.CourseRepository
 import ua.kpi.lingualearn.speech.TtsManager
+import ua.kpi.lingualearn.domain.LearningPath
 import ua.kpi.lingualearn.ui.components.LevelBadge
 import ua.kpi.lingualearn.ui.components.LoadingBox
 import ua.kpi.lingualearn.ui.components.SpeakButton
@@ -106,7 +107,7 @@ fun LessonDetailScreen(onBack: () -> Unit, onStart: (Long) -> Unit) {
 
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             LevelBadge(lesson.level)
-            Text("  ${lesson.topic} · ${state.words.size} слів", style = MaterialTheme.typography.bodyMedium,
+            Text("  ${lesson.topic} · ${state.words.size} ${LearningPath.pluralUk(state.words.size, "слово", "слова", "слів")}", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 

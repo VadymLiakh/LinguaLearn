@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 import ua.kpi.lingualearn.data.repository.GrammarRepository
 import ua.kpi.lingualearn.shared.GrammarTopicDto
 import ua.kpi.lingualearn.speech.TtsManager
+import ua.kpi.lingualearn.domain.LearningPath
 import ua.kpi.lingualearn.ui.components.GradientCard
 import ua.kpi.lingualearn.ui.components.LevelBadge
 import ua.kpi.lingualearn.ui.components.LoadingBox
@@ -90,7 +91,7 @@ fun GrammarTopicScreen(onBack: () -> Unit, onStart: (Long) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LevelBadge(topic.level)
                 Text(
-                    "  ${topic.gaps.size + topic.sentences.size} вправ у темі",
+                    "  ${(topic.gaps.size + topic.sentences.size).let { "$it ${LearningPath.pluralUk(it, "вправа", "вправи", "вправ")}" }} у темі",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

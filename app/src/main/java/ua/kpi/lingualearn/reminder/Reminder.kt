@@ -84,14 +84,14 @@ object Notifications {
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(CHANNEL_ID, "Нагадування про заняття", NotificationManager.IMPORTANCE_DEFAULT)
-            channel.description = "Щоденне нагадування, якщо сьогодні ще не було уроку"
+            channel.description = "Щоденне нагадування, якщо сьогодні ще не було занять"
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
 
     fun reminderText(streak: Int): String = when {
         streak >= 2 -> "Не переривайте серію: вже $streak дн. поспіль! Кілька хвилин практики збережуть її."
-        else -> "Кілька хвилин сьогодні: один урок або граматична тема."
+        else -> "Кілька хвилин сьогодні: одна тема слів або граматики."
     }
 
     fun showReminder(context: Context, streak: Int) {
