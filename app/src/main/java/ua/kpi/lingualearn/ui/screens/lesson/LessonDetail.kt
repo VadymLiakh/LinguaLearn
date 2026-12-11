@@ -18,6 +18,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.ViewAgenda
@@ -26,6 +27,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -87,7 +90,7 @@ class LessonDetailViewModel(
 fun LessonDetailScreen(onBack: () -> Unit, onStart: (Long) -> Unit) {
     val vm = appViewModel { c, h -> LessonDetailViewModel(h, c.courses, c.tts) }
     val state by vm.state.collectAsStateWithLifecycle()
-    var cardsMode by rememberSaveable { mutableStateOf(false) }
+    var cardsMode by rememberSaveable { mutableStateOf(true) }
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
@@ -95,20 +98,21 @@ fun LessonDetailScreen(onBack: () -> Unit, onStart: (Long) -> Unit) {
             navigationIcon = {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад") }
             },
-            actions = {
-                IconButton(onClick = { cardsMode = !cardsMode }) {
-                    if (cardsMode) Icon(Icons.Filled.ViewAgenda, contentDescription = "Список")
-                    else Icon(Icons.Filled.Style, contentDescription = "Картки")
-                }
-            },
         )
         if (state.loading) { LoadingBox(); return@Column }
         val lesson = state.lesson ?: return@Column
 
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             LevelBadge(lesson.level)
-            Text("  ${lesson.topic} · ${state.words.size} ${LearningPath.pluralUk(state.words.size, "слово", "слова", "слів")}", style = MaterialTheme.typography.bodyMedium,
+            Text("  ${state.words.size} ${LearningPath.pluralUk(state.words.size, "слово", "слова", "слів")}", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // Спершу вивчити слова на картках або в списку, потім — вправи.
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = cardsMode, onClick = { cardsMode = true }, label = { Text("Картки") },
+                leadingIcon = { Icon(Icons.Filled.Style, contentDescription = null) })
+            FilterChip(selected = !cardsMode, onClick = { cardsMode = false }, label = { Text("Список") },
+                leadingIcon = { Icon(Icons.Filled.ViewAgenda, contentDescription = null) })
         }
 
         Box(Modifier.weight(1f)) {
@@ -184,6 +188,17 @@ private fun FlashCards(words: List<WordEntity>, onSpeak: (WordEntity) -> Unit) {
                 }
             }
         }
-        Text("${pager.currentPage + 1} / ${words.size}", modifier = Modifier.padding(bottom = 4.dp))
+        val scope = rememberCoroutineScope()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+                enabled = pager.currentPage > 0) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Попереднє слово")
+            }
+            Text("${pager.currentPage + 1} / ${words.size}", style = MaterialTheme.typography.titleMedium)
+            IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                enabled = pager.currentPage < words.lastIndex) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Наступне слово")
+            }
+        }
     }
 }

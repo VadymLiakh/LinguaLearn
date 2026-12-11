@@ -1,5 +1,7 @@
 package ua.kpi.lingualearn.ui.screens.lessons
 
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -99,6 +101,7 @@ fun LessonsScreen(onOpenLesson: (Long) -> Unit, onOpenGrammar: (Long) -> Unit, o
     val state by vm.state.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     var examFor by remember { mutableStateOf<PathUnit?>(null) }
+    val context = LocalContext.current
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("${flagOf(state.courseCode)} ${languageName(state.courseCode)}: розділи") })
@@ -123,6 +126,13 @@ fun LessonsScreen(onOpenLesson: (Long) -> Unit, onOpenGrammar: (Long) -> Unit, o
                             }
                         },
                         onExam = { examFor = unit },
+                        onLocked = {
+                            Toast.makeText(
+                                context,
+                                "Розділ відкриється після розділу ${unit.number - 1}. Або складіть його екстерном.",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        },
                     )
                 }
             }
@@ -174,7 +184,7 @@ private fun CourseSummary(units: List<PathUnit>) {
 }
 
 @Composable
-private fun UnitCard(unit: PathUnit, onStep: (PathStep) -> Unit, onExam: () -> Unit) {
+private fun UnitCard(unit: PathUnit, onStep: (PathStep) -> Unit, onExam: () -> Unit, onLocked: () -> Unit) {
     val accent = CardAccents[(unit.number - 1).mod(CardAccents.size)]
     val locked = unit.status == PathUnit.Status.LOCKED
     val current = unit.status == PathUnit.Status.CURRENT
@@ -184,7 +194,7 @@ private fun UnitCard(unit: PathUnit, onStep: (PathStep) -> Unit, onExam: () -> U
             if (current) 2.dp else 1.dp,
             if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         ),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(if (locked) Modifier.clickable(onClick = onLocked) else Modifier),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.alpha(if (locked) 0.55f else 1f), verticalAlignment = Alignment.CenterVertically) {
@@ -211,7 +221,7 @@ private fun UnitCard(unit: PathUnit, onStep: (PathStep) -> Unit, onExam: () -> U
                     PathUnit.Status.CURRENT -> {}
                 }
             }
-            unit.steps.forEach { step -> StepRow(step, enabled = !locked, accent = accent, onClick = { onStep(step) }) }
+            unit.steps.forEach { step -> StepRow(step, enabled = !locked, accent = accent, onClick = { if (locked) onLocked() else onStep(step) }) }
             if (locked) {
                 OutlinedButton(onClick = onExam, modifier = Modifier.fillMaxWidth()) { Text("Скласти екстерном") }
             }
@@ -223,7 +233,7 @@ private fun UnitCard(unit: PathUnit, onStep: (PathStep) -> Unit, onExam: () -> U
 private fun StepRow(step: PathStep, enabled: Boolean, accent: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
-            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .clickable(onClick = onClick)
             .alpha(if (enabled) 1f else 0.55f)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -74,6 +74,8 @@ data class PlacementState(
     val result: CefrLevel? = null,
     /** Скільки перших розділів курсу зараховано за результатом тесту. */
     val creditedUnits: Int = 0,
+    /** Попередній рівень, якщо він вищий за новий результат: тоді він і залишається в профілі. */
+    val keptLevel: CefrLevel? = null,
 ) {
     val current: PlacementQuestionDto? get() = questions.getOrNull(index)
     val currentLevel: CefrLevel get() = CefrLevel.parse(current?.level ?: questions.lastOrNull()?.level ?: "A1")
@@ -127,7 +129,10 @@ class PlacementViewModel(
         val level = Placement.evaluate(answered)
         _state.update { it.copy(answers = answers, selected = null, result = level) }
         viewModelScope.launch {
-            settings.setLevel(level.name)
+            // Рівень у профілі не знижується: зберігаємо найвищий досягнутий.
+            val previous = CefrLevel.parse(settings.current().level)
+            if (level.ordinal >= previous.ordinal) settings.setLevel(level.name)
+            else _state.update { it.copy(keptLevel = previous) }
             val credited = LearningPath.unitsBelowLevel(path.current(s.courseCode), level)
             if (credited > 0) settings.raiseSkippedUnits(s.courseCode, credited)
             _state.update { it.copy(creditedUnits = credited) }
@@ -246,6 +251,14 @@ private fun PlacementResult(state: PlacementState, onDone: () -> Unit) {
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge,
         )
+        state.keptLevel?.let { kept ->
+            Text(
+                "У профілі залишається ваш попередній вищий рівень $kept.",
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (state.creditedUnits > 0) {
             Text(
                 (if (state.creditedUnits == 1) "Розділ 1 зараховано" else "Розділи 1–${state.creditedUnits} зараховано") +

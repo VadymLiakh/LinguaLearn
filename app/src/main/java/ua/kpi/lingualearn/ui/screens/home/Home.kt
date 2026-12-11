@@ -142,11 +142,9 @@ class HomeViewModel(
 @Composable
 fun HomeScreen(
     onOpenLesson: (Long) -> Unit,
-    onOpenLessons: () -> Unit,
     onPlacement: () -> Unit,
     onOpenTopic: (Long) -> Unit,
     onReview: () -> Unit,
-    onTranslator: () -> Unit,
     onProfile: () -> Unit,
 ) {
     val vm = appViewModel { c, _ -> HomeViewModel(c.settings, c.courses, c.progress, c.translator, c.path) }
@@ -274,13 +272,9 @@ fun HomeScreen(
 
         Text("Тренування", style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ActionTile("📚", Violet, "Розділи курсу", "Слова і граматика A1–B1", onOpenLessons, Modifier.weight(1f))
             ActionTile("🔁", Teal, "Повторення",
                 if (state.dueWords > 0) "${state.dueWords} ${LearningPath.pluralUk(state.dueWords, "слово чекає", "слова чекають", "слів чекають")}" else "Вивчені слова", onReview, Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ActionTile("🎯", Coral, "Тест рівня", "Адаптивний, A1–B2", onPlacement, Modifier.weight(1f))
-            ActionTile("🌍", Pink, "Перекладач", "Переклад і озвучення", onTranslator, Modifier.weight(1f))
         }
         Spacer(Modifier.height(4.dp))
     }

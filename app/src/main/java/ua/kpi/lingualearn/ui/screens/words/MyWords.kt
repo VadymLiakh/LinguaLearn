@@ -74,20 +74,28 @@ fun MyWordsScreen(onReview: () -> Unit) {
     ) { padding ->
         if (words.isEmpty()) {
             EmptyState(Icons.Filled.Bookmarks, "Словник порожній",
-                "Перекладіть слово в перекладачі та натисніть «У словник».", Modifier.padding(padding))
+                "Тут слова, збережені з перекладача: перекладіть слово і натисніть «У словник». " +
+                    "«Повторення» на головній уже зараз бере ще й слова з пройдених розділів.", Modifier.padding(padding))
         } else {
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
+                item {
+                    Text(
+                        "Слова, збережені з перекладача. «Повторити» бере їх разом зі словами з пройдених розділів.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 items(words, key = { it.id }) { w ->
                     Card(Modifier.fillMaxWidth()) {
                         Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("${flagOf(w.sourceLang)} ${w.term}  ${w.transcription}", style = MaterialTheme.typography.titleMedium)
                                 Text("${flagOf(w.targetLang)} ${w.translation}", color = MaterialTheme.colorScheme.primary)
-                                Text("Коробка ${w.box} з 5", style = MaterialTheme.typography.bodySmall,
+                                Text("Запам'ятовування: ${w.box} з 5", style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             SpeakButton({ vm.speak(w) })

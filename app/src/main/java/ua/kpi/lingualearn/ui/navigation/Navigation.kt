@@ -131,11 +131,9 @@ fun LinguaRoot(navController: NavHostController = rememberNavController()) {
             composable(Routes.HOME) {
                 HomeScreen(
                     onOpenLesson = { navController.navigate(Routes.lesson(it)) },
-                    onOpenLessons = { navController.navigate(Routes.LESSONS) },
                     onPlacement = { navController.navigate(Routes.PLACEMENT) },
                     onOpenTopic = { navController.navigate(Routes.grammarTopic(it)) },
                     onReview = { navController.navigate(Routes.REVIEW) },
-                    onTranslator = { navController.navigate(Routes.TRANSLATOR) },
                     onProfile = { navController.navigate(Routes.PROFILE) },
                 )
             }
