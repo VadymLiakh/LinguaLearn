@@ -9,7 +9,7 @@ package "Android-застосунок (app)" {
     [Тема Material 3] as Theme
   }
   package "ViewModel (MVVM)" {
-    [HomeVM, LessonsVM,\nExerciseVM, TranslatorVM,\nStatsVM, ProfileVM, ...] as VMs
+    [HomeVM, LessonsVM, GrammarVM,\nExerciseVM, TranslatorVM,\nStatsVM, ProfileVM, ...] as VMs
   }
   package "Domain" {
     [ExerciseGenerator] as Gen
@@ -17,6 +17,7 @@ package "Android-застосунок (app)" {
   }
   package "Data" {
     [CourseRepository] as CR
+    [GrammarRepository] as GR
     [ProgressRepository] as PR
     [TranslatorRepository] as TR
     [AuthRepository] as AR
@@ -31,11 +32,11 @@ package "Android-застосунок (app)" {
 }
 
 package "shared (Kotlin JVM)" {
-  [DTO, SeedData,\nStats, Placement, TextMatch] as Shared
+  [DTO, SeedData, GrammarSeed,\nStats, Placement, TextMatch,\nSentenceBuilder] as Shared
 }
 
 package "Сервер (Ktor)" {
-  [Routes: auth, content,\nprogress] as Routes
+  [Routes: auth, content,\ngrammar, progress] as Routes
   [JWT + BCrypt] as Sec
   [Repositories\n(Exposed)] as SRepo
 }
@@ -76,4 +77,9 @@ SRepo --> SDB
 CR ..> Shared
 PR ..> Shared
 Routes ..> Shared
+VMs --> GR
+GR --> Room
+GR --> Net
+GR ..> Shared
+Gen ..> Shared
 @enduml

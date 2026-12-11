@@ -1,0 +1,34 @@
+@startuml
+!include _style.iuml
+autonumber
+actor Користувач as U
+participant "LessonsScreen" as LS
+participant "ExerciseViewModel" as VM
+participant "PathRepository" as PR
+participant "LearningPath" as LP
+participant "ExerciseGenerator" as G
+participant "ProgressRepository" as PG
+participant "SettingsStore" as ST
+
+U -> LS : натискання на закритий розділ N
+LS --> U : діалог «Скласти екстерном?»
+U -> LS : «Скласти»
+LS -> VM : navigate("exercise/exam/N")
+VM -> PR : current(course)
+PR --> VM : список PathUnit
+VM -> LP : unitsToTest(units, N)
+LP --> VM : незараховані розділи перед N
+loop кожен розділ
+  VM -> G : generate(слова, 3)
+  VM -> G : grammar(тема), 3 FillGap
+end
+VM --> U : 6 завдань на розділ
+U -> VM : відповіді
+VM -> PG : saveResult(type = EXAM)
+alt правильних 80% і більше
+  VM -> ST : raiseSkippedUnits(course, N - 1)
+  VM --> U : «Залік складено», розділ N відкрито
+else
+  VM --> U : «Не вийшло», можна пройти розділи звичайно
+end
+@enduml

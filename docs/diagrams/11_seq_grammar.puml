@@ -1,0 +1,39 @@
+@startuml
+!include _style.iuml
+autonumber
+actor Користувач as U
+participant "GrammarTopicScreen" as TS
+participant "ExerciseScreen" as ES
+participant "ExerciseViewModel" as VM
+participant "GrammarRepository" as GR
+participant "ExerciseGenerator" as G
+participant "SentenceBuilder\n(shared)" as SB
+participant "ProgressRepository" as PR
+database "Room" as DB
+
+U -> TS : «Практикувати»
+TS -> ES : navigate("exercise/grammar/{id}")
+ES -> VM : init(mode = grammar, id)
+VM -> GR : topic(id)
+GR -> DB : SELECT grammar_topics, grammar_items
+DB --> GR : тема + елементи
+GR --> VM : GrammarTopicDto
+VM -> G : grammar(topic, lang)
+G -> SB : tiles(sentence, distractors)
+SB --> G : перемішані плитки
+G --> VM : [FillGap, BuildSentence, ...]
+VM --> ES : ExerciseUiState
+loop кожна плитка
+  U -> ES : натискання на слово
+  ES -> VM : tapTile(index)
+  VM --> ES : built += index
+end
+U -> ES : «Перевірити»
+ES -> VM : checkSentence()
+VM -> SB : isCorrect(answer, target, alternatives)
+SB --> VM : true / false
+VM --> ES : Feedback (правильне речення, переклад)
+... після останньої вправи ...
+VM -> PR : saveResult(topicId, "GRAMMAR", correct, total)
+PR -> DB : INSERT results (synced = 0)
+@enduml

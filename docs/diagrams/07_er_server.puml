@@ -48,7 +48,30 @@ entity "results" as R {
   ..
   UNIQUE(user_id, client_id)
 }
+entity "grammar_topics" as GT {
+  *id : BIGINT <<PK>>
+  --
+  course_code : VARCHAR(8) <<FK>>
+  order_index : INT
+  title : VARCHAR(100)
+  level : VARCHAR(4)
+  rule : TEXT
+}
+entity "grammar_items" as GI {
+  *id : BIGINT <<PK>>
+  --
+  topic_id : BIGINT <<FK>>
+  kind : VARCHAR(10)
+  order_index : INT
+  text : VARCHAR(300)
+  translation : VARCHAR(300)
+  options : VARCHAR(300)
+  correct_index : INT
+  alternatives : VARCHAR(600)
+}
 C ||--o{ L
 L ||--o{ W
 U ||--o{ R
+C ||--o{ GT
+GT ||--o{ GI
 @enduml

@@ -3,25 +3,34 @@
 hide empty description
 state "Нижня панель навігації" as Bottom {
   state "Головна" as Home
-  state "Уроки" as Lessons
-  state "Перекладач" as Tr
+  state "Розділи\n(12 розділів курсу)" as Units
+  state "Переклад" as Tr
   state "Словник" as Words
   state "Прогрес" as Stats
 }
-[*] --> Home
-Home --> Lesson : «Продовжити» / урок
-Lessons --> Lesson : вибір уроку
-state "Урок\n(список / картки)" as Lesson
-state "Вправи\n(5 типів)" as Ex
+[*] --> Onb
+state "Вітальні екрани\n(мова, ціль)" as Onb
+Onb --> Pl : «Пройти тест рівня»
+Onb --> Home : «Почати з першого розділу»
+state "Урок слів\n(картки / список)" as Lesson
+state "Граматична тема\n(правило, приклади)" as GT
+state "Вправи\n(7 типів)" as Ex
+state "Скласти розділ екстерном\n(6 завдань)" as Exam
 state "Результат сесії" as Res
-state "Тест рівня" as Pl
-state "Профіль і налаштування\n(вхід, реєстрація, сервер)" as Prof
+state "Тест рівня A1–B2" as Pl
+state "Профіль і налаштування\n(вхід, ціль, нагадування)" as Prof
+Home --> Lesson : «Продовжити»
+Home --> GT : «Продовжити»
+Units --> Lesson : крок «Слова»
+Units --> GT : крок «Граматика»
+Units --> Exam : закритий розділ
 Lesson --> Ex : «Почати вправи»
+GT --> Ex : «Практикувати»
+Exam --> Res
 Ex --> Res : остання вправа
 Res --> Ex : «Пройти ще раз»
-Res --> Lesson : «Готово»
-Home --> Pl
-Home --> Ex : «Повторення слів»
+Home --> Pl : «Тест рівня»
+Home --> Ex : «Повторення»
 Words --> Ex : «Повторити»
 Home --> Prof
 Stats --> Prof

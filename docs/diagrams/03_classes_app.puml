@@ -12,6 +12,8 @@ class AppContainer {
   +progress: ProgressRepository
   +translator: TranslatorRepository
   +auth: AuthRepository
+  +grammar: GrammarRepository
+  +path: PathRepository
 }
 
 abstract class ViewModel
@@ -42,7 +44,17 @@ class StatsViewModel {
 ViewModel <|-- ExerciseViewModel
 ViewModel <|-- HomeViewModel
 ViewModel <|-- TranslatorViewModel
+class GrammarTopicViewModel {
+  +state: StateFlow<GrammarTopicState>
+  +speak(sentence: String)
+}
+class LessonsViewModel {
+  +state: StateFlow<UnitsState>
+  +refresh()
+}
 ViewModel <|-- StatsViewModel
+ViewModel <|-- GrammarTopicViewModel
+ViewModel <|-- LessonsViewModel
 
 class CourseRepository {
   +observeCourses(): Flow<List<CourseEntity>>
@@ -63,6 +75,29 @@ class TranslatorRepository {
   +save(...)
   +applyReview(answers)
 }
+class GrammarRepository {
+  +observeTopics(code): Flow<List<GrammarTopicEntity>>
+  +topic(id): GrammarTopicDto?
+  +refresh(codes)
+  +ensureSeeded()
+}
+class PathRepository {
+  +observe(course): Flow<List<PathUnit>>
+  +current(course): List<PathUnit>
+}
+class LearningPath <<object>> {
+  +PASS_PERCENT = 80
+  +build(lessons, topics, progress, skipped): List<PathUnit>
+  +unitsToTest(units, target): List<PathUnit>
+  +unitsBelowLevel(units, level): Int
+}
+class PathUnit {
+  +number: Int
+  +level: String
+  +steps: List<PathStep>
+  +status: Status
+  +skipped: Boolean
+}
 class AuthRepository {
   +login(email, password): Result<Session>
   +register(name, email, password)
@@ -73,22 +108,40 @@ class ExerciseGenerator {
   +generate(words, pool, count): List<Exercise>
 }
 interface Exercise {
+  +key: Long
+  +lang: String
+}
+interface WordExercise {
   +word: StudyWord
 }
+class BuildSentence {
+  +target: String
+  +translation: String
+  +tiles: List<String>
+}
+class FillGap {
+  +sentence: String
+  +options: List<String>
+  +correctIndex: Int
+}
+Exercise <|-- WordExercise
+Exercise <|.. BuildSentence
+Exercise <|.. FillGap
 class ChooseTranslation
 class ChooseTerm
 class TypeTranslation
 class Listening
 class Speaking
-Exercise <|.. ChooseTranslation
-Exercise <|.. ChooseTerm
-Exercise <|.. TypeTranslation
-Exercise <|.. Listening
-Exercise <|.. Speaking
+WordExercise <|.. ChooseTranslation
+WordExercise <|.. ChooseTerm
+WordExercise <|.. TypeTranslation
+WordExercise <|.. Listening
+WordExercise <|.. Speaking
 
 interface ContentDao
 interface ProgressDao
 interface SavedWordDao
+interface GrammarDao
 interface LinguaApi
 interface MyMemoryApi
 interface DictionaryApi
@@ -119,4 +172,16 @@ AppContainer o-- CourseRepository
 AppContainer o-- ProgressRepository
 AppContainer o-- TranslatorRepository
 AppContainer o-- AuthRepository
+AppContainer o-- GrammarRepository
+AppContainer o-- PathRepository
+LessonsViewModel --> PathRepository
+HomeViewModel --> PathRepository
+PathRepository --> CourseRepository
+PathRepository --> GrammarRepository
+PathRepository ..> LearningPath
+LearningPath ..> PathUnit : creates
+ExerciseViewModel --> GrammarRepository
+GrammarTopicViewModel --> GrammarRepository
+GrammarRepository --> GrammarDao
+GrammarRepository --> LinguaApi
 @enduml

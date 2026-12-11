@@ -63,8 +63,32 @@ entity "saved_words" as SW {
   box : INTEGER
   nextReviewAt : INTEGER
 }
+entity "grammar_topics" as GT {
+  *id : INTEGER <<PK>>
+  --
+  courseCode : TEXT <<FK>>
+  orderIndex : INTEGER
+  title : TEXT
+  level : TEXT
+  rule : TEXT
+}
+entity "grammar_items" as GI {
+  *id : INTEGER <<PK>>
+  --
+  topicId : INTEGER <<FK>>
+  kind : TEXT
+  orderIndex : INTEGER
+  text : TEXT
+  translation : TEXT
+  options : TEXT
+  correctIndex : INTEGER
+  alternatives : TEXT
+}
 C ||--o{ L
 L ||--o{ W
 W ||--o| WP
 L |o--o{ R
+C ||--o{ GT
+GT ||--o{ GI
+GT |o--o{ R
 @enduml

@@ -126,7 +126,7 @@ class ExerciseViewModel(
 
     /**
      * Залік екстерном для відкриття розділу [target]: з кожного незарахованого розділу перед ним
-     * по два завдання на слова і по два на граматику (без аудіо, щоб скласти можна було будь-де).
+     * по три завдання на слова і по три на граматику (без аудіо, щоб скласти можна було будь-де).
      */
     private suspend fun examExercises(target: Int): List<Exercise> {
         val units = LearningPath.unitsToTest(path.current(courseCode), target)
