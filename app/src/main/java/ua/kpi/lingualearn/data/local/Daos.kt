@@ -32,6 +32,14 @@ interface ContentDao {
     @Query("SELECT * FROM words WHERE lessonId IN (SELECT id FROM lessons WHERE courseCode = :courseCode)")
     suspend fun wordsOfCourse(courseCode: String): List<WordEntity>
 
+    /** Слова курсу, які вже траплялися у вправах: спершу найслабші і найдавніші. */
+    @Query(
+        "SELECT w.* FROM words w JOIN word_progress p ON p.wordId = w.id " +
+            "WHERE w.lessonId IN (SELECT id FROM lessons WHERE courseCode = :courseCode) " +
+            "ORDER BY p.strength ASC, p.lastSeenAt ASC LIMIT :limit",
+    )
+    suspend fun weakestSeenWords(courseCode: String, limit: Int): List<WordEntity>
+
     @Upsert suspend fun upsertCourses(items: List<CourseEntity>)
     @Upsert suspend fun upsertLessons(items: List<LessonEntity>)
     @Upsert suspend fun upsertWords(items: List<WordEntity>)

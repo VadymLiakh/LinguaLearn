@@ -34,6 +34,10 @@ class CourseRepository(
 
     suspend fun wordsOfCourse(courseCode: String): List<WordEntity> = dao.wordsOfCourse(courseCode)
 
+    /** Слова з пройдених розділів для повторення (найслабші першими). */
+    suspend fun wordsToRepeat(courseCode: String, limit: Int): List<WordEntity> =
+        if (limit <= 0) emptyList() else dao.weakestSeenWords(courseCode, limit)
+
     /**
      * Заповнює БД вбудованим контентом, щоб застосунок працював без сервера.
      * Виконується при кожному запуску (upsert), тому після оновлення застосунку з'являються нові уроки.

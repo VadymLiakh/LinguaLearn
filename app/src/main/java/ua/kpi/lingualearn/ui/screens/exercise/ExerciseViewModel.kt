@@ -104,7 +104,10 @@ class ExerciseViewModel(
                 val sw = w.toStudyWord()
                 if (w.sourceLang == "uk") sw.copy(term = w.translation, translation = w.term, lang = w.targetLang) else sw
             }
-            Triple("Повторення слів", saved, saved + courses.wordsOfCourse(courseCode).map { it.toStudyWord(courseCode) })
+            // Решту сесії доповнюємо словами з розділів, які вже траплялися у вправах.
+            val fromUnits = courses.wordsToRepeat(courseCode, 10 - saved.size).map { it.toStudyWord(courseCode) }
+            val words = saved + fromUnits
+            Triple("Повторення слів", words, words + courses.wordsOfCourse(courseCode).map { it.toStudyWord(courseCode) })
         } else {
             val lesson = courses.lesson(id)
             courseCode = lesson?.courseCode ?: courseCode
@@ -313,7 +316,11 @@ class ExerciseViewModel(
         )
         when (mode) {
             "lesson" -> progress.updateWordProgress(answers)
-            "review" -> translator.applyReview(answers.mapKeys { -it.key })
+            "review" -> {
+                // Збережені слова мають від'ємні id, слова розділів — додатні.
+                translator.applyReview(answers.filterKeys { it < 0 }.mapKeys { -it.key })
+                progress.updateWordProgress(answers.filterKeys { it > 0 })
+            }
         }
         val examPassed = if (mode == "exam") {
             val passed = s.answeredTotal > 0 && s.correctCount * 100 / s.answeredTotal >= LearningPath.PASS_PERCENT

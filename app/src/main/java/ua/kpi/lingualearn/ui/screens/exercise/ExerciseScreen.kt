@@ -106,7 +106,7 @@ fun ExerciseScreen(onClose: () -> Unit) {
         when {
             state.loading -> LoadingBox()
             state.empty -> EmptyState(Icons.Filled.Bookmarks, "Немає слів для тренування",
-                "Збережіть слова в перекладачі — вони з'являться тут для повторення.")
+                "Пройдіть перший розділ або збережіть слова в перекладачі — вони з'являться тут для повторення.")
             state.finished -> FinishedView(state, onRepeat = { vm.load() }, onClose = onClose)
             else -> {
                 val animatedProgress by animateFloatAsState(state.progress, label = "progress")

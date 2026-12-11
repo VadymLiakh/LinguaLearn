@@ -62,6 +62,7 @@ import ua.kpi.lingualearn.data.repository.ProgressRepository
 import ua.kpi.lingualearn.data.repository.TranslatorRepository
 import ua.kpi.lingualearn.domain.PathStep
 import ua.kpi.lingualearn.domain.PathUnit
+import ua.kpi.lingualearn.domain.LearningPath
 import ua.kpi.lingualearn.ui.components.GradientCard
 import ua.kpi.lingualearn.ui.components.IconBubble
 import ua.kpi.lingualearn.ui.components.ProgressRing
@@ -275,7 +276,7 @@ fun HomeScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ActionTile("📚", Violet, "Розділи курсу", "Слова і граматика A1–B1", onOpenLessons, Modifier.weight(1f))
             ActionTile("🔁", Teal, "Повторення",
-                if (state.dueWords > 0) "${state.dueWords} слів чекають" else "Ваш словник", onReview, Modifier.weight(1f))
+                if (state.dueWords > 0) "${state.dueWords} ${LearningPath.pluralUk(state.dueWords, "слово чекає", "слова чекають", "слів чекають")}" else "Вивчені слова", onReview, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ActionTile("🎯", Coral, "Тест рівня", "Адаптивний, A1–B2", onPlacement, Modifier.weight(1f))

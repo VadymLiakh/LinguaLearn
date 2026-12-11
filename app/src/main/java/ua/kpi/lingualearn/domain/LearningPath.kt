@@ -52,10 +52,18 @@ object LearningPath {
     }
 
     /** «1 завдання», «3 завдання», «5 завдань», «21 завдання». */
-    fun tasksLabel(n: Int): String {
+    fun tasksLabel(n: Int): String = "$n ${pluralUk(n, "завдання", "завдання", "завдань")}"
+
+    /** Українська форма слова після числа: 1 слово, 2 слова, 5 слів, 11 слів, 21 слово. */
+    fun pluralUk(n: Int, one: String, few: String, many: String): String {
+        val mod10 = n % 10
         val mod100 = n % 100
-        val word = if (n % 10 in 1..4 && mod100 !in 11..14) "завдання" else "завдань"
-        return "$n $word"
+        return when {
+            mod100 in 11..14 -> many
+            mod10 == 1 -> one
+            mod10 in 2..4 -> few
+            else -> many
+        }
     }
 
     fun build(
