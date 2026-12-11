@@ -5,7 +5,7 @@ package ua.kpi.lingualearn.shared
  * реченнями для побудови і вправами на вибір правильної форми.
  *
  * Ідентифікатори детерміновані: тема = (номер курсу) * 100 + 50 + (номер теми),
- * тому вони не перетинаються з уроками лексики (101..106, 201..204, 301..303),
+ * тому вони не перетинаються з уроками лексики (101..112, 201..212, 301..312),
  * а результати вправ можна зберігати в тій самій таблиці results.
  */
 object GrammarSeed {
@@ -184,6 +184,159 @@ I am reading. She is cooking. They are playing.
                 g("We ___ to Paris in 2019.", "Ми їздили до Парижа у 2019 році.", "went", "have gone", "have been"),
             ),
         ),
+        TopicSpec(
+            "There is / there are", "A1",
+            """Конструкція there is / there are означає «є, знаходиться» і повідомляє, що десь щось є.
+• there is — з одниною і незлічуваними іменниками: There is a park near my house.
+• there are — з множиною: There are two cafés in this street.
+Заперечення: there isn't / there aren't. Питання: Is there…? Are there…?
+Українською такі речення часто починаються з місця: «На столі є книжка» — There is a book on the table.""",
+            listOf(
+                ex("There is a cat in the garden.", "У саду є кіт."),
+                ex("There are five rooms in the house.", "У будинку п'ять кімнат."),
+                ex("Is there a bank near here?", "Тут поблизу є банк?"),
+            ),
+            listOf(
+                s("There is a book on the table.", "На столі є книжка.", listOf("are")),
+                s("There are two beds in the room.", "У кімнаті два ліжка.", listOf("is")),
+                s("Is there a pharmacy here?", "Тут є аптека?", listOf("Are")),
+                s("There aren't any chairs in the kitchen.", "На кухні немає стільців.", listOf("isn't")),
+            ),
+            listOf(
+                g("There ___ a window in my room.", "У моїй кімнаті є вікно.", "is", "are", "be"),
+                g("There ___ three apples on the table.", "На столі три яблука.", "are", "is", "am"),
+                g("___ there a shop near your house?", "Біля твого будинку є магазин?", "Is", "Are", "Do"),
+                g("There ___ any milk in the fridge.", "У холодильнику немає молока.", "isn't", "aren't", "don't"),
+            ),
+        ),
+        TopicSpec(
+            "Присвійні займенники my, your, his", "A1",
+            """Присвійні займенники показують, кому щось належить, і стоять перед іменником:
+I → my, you → your, he → his, she → her, it → its, we → our, they → their.
+В англійській немає слова «свій»: «Він любить свою сестру» — He loves his sister. «Вони продали свою машину» — They sold their car.
+Не плутайте its (його, її — про предмет чи тварину) та it's (= it is).""",
+            listOf(
+                ex("This is my brother.", "Це мій брат."),
+                ex("Her name is Olena.", "Її звуть Олена."),
+                ex("They love their dog.", "Вони люблять свого собаку."),
+            ),
+            listOf(
+                s("Our house is near the park.", "Наш будинок біля парку.", listOf("We")),
+                s("He lives with his parents.", "Він живе зі своїми батьками.", listOf("her")),
+                s("What is your name?", "Як тебе звати?", listOf("you")),
+                s("Their kitchen is very big.", "Їхня кухня дуже велика.", listOf("They")),
+            ),
+            listOf(
+                g("She is reading ___ book.", "Вона читає свою книжку.", "her", "his", "she"),
+                g("We often visit ___ grandmother.", "Ми часто відвідуємо нашу бабусю.", "our", "we", "us"),
+                g("Tom and Anna sold ___ car.", "Том і Анна продали свою машину.", "their", "they", "there"),
+                g("The dog is eating ___ food.", "Собака їсть свою їжу.", "its", "it's", "it"),
+            ),
+        ),
+        TopicSpec(
+            "Ступені порівняння прикметників", "A2",
+            """Ступені порівняння прикметників:
+• короткі (один склад): -er / -est — cheap → cheaper → the cheapest; big → bigger → the biggest.
+• на -y: easy → easier → the easiest.
+• довгі (два склади і більше): more / the most — expensive → more expensive → the most expensive.
+• неправильні: good → better → the best; bad → worse → the worst.
+Порівнюючи два предмети, вживаємо than: My brother is taller than me.""",
+            listOf(
+                ex("This bag is cheaper than that one.", "Ця сумка дешевша за ту."),
+                ex("It's the most expensive hotel in the city.", "Це найдорожчий готель у місті."),
+                ex("Today is better than yesterday.", "Сьогодні краще, ніж учора."),
+            ),
+            listOf(
+                s("My sister is older than me.", "Моя сестра старша за мене.", listOf("more")),
+                s("This is the best restaurant in town.", "Це найкращий ресторан у місті.", listOf("good")),
+                s("The train is faster than the bus.", "Потяг швидший за автобус.", listOf("fast")),
+                s("English is easier than German.", "Англійська легша за німецьку.", listOf("more")),
+            ),
+            listOf(
+                g("Kyiv is ___ than Lviv.", "Київ більший за Львів.", "bigger", "biger", "more big"),
+                g("This dress is ___ than that one.", "Ця сукня дорожча за ту.", "more expensive", "expensiver", "most expensive"),
+                g("It is the ___ day of the year.", "Це найспекотніший день року.", "hottest", "hotest", "most hot"),
+                g("My English is ___ than last year.", "Моя англійська краща, ніж торік.", "better", "gooder", "best"),
+            ),
+        ),
+        TopicSpec(
+            "Майбутнє: will і going to", "A2",
+            """Для майбутнього часу в англійській є дві основні форми:
+• going to + дієслово — заздалегідь заплановані наміри і те, що вже видно зараз: I'm going to visit my aunt on Sunday. Look at the clouds! It's going to rain.
+• will + дієслово — рішення, прийняте в момент мовлення, обіцянка, прогноз-думка: I'll help you. I think she will win.
+Заперечення: won't (= will not), I'm not going to… Питання: Will you…? Are you going to…?""",
+            listOf(
+                ex("We are going to buy a new car.", "Ми збираємося купити нову машину."),
+                ex("I'll call you tomorrow.", "Я подзвоню тобі завтра."),
+                ex("I think it will be sunny.", "Думаю, буде сонячно."),
+            ),
+            listOf(
+                s("I am going to study tonight.", "Сьогодні ввечері я збираюся вчитися.", listOf("will")),
+                s("She will help you.", "Вона тобі допоможе.", listOf("helps")),
+                s("They are going to travel to Spain.", "Вони збираються поїхати до Іспанії.", listOf("is")),
+                s("Will you open the window?", "Ти відчиниш вікно?", listOf("Are")),
+            ),
+            listOf(
+                g("Look at the sky! It's ___ to rain.", "Подивись на небо! Зараз піде дощ.", "going", "will", "go"),
+                g("Don't worry, I ___ help you.", "Не хвилюйся, я тобі допоможу.", "will", "am", "going"),
+                g("We ___ going to visit our grandparents.", "Ми збираємося відвідати бабусю і дідуся.", "are", "will", "is"),
+                g("I think she ___ pass the exam.", "Думаю, вона складе іспит.", "will", "is", "going"),
+            ),
+        ),
+        TopicSpec(
+            "Модальні must, have to, should", "B1",
+            """Модальні дієслова виражають обов'язок і пораду. Після must і should дієслово стоїть без to:
+• must — обов'язок, який відчуває сам мовець, або правило: I must finish this today. You must wear a seatbelt.
+• have to — обов'язок через зовнішні обставини: I have to get up at six for work. У третій особі однини: she has to.
+• should — порада: You should see a doctor.
+Заперечення різні за змістом: mustn't — заборонено; don't have to — не обов'язково; shouldn't — не варто.""",
+            listOf(
+                ex("You must stop at a red light.", "На червоне світло треба зупинитися."),
+                ex("She has to work on Saturdays.", "Їй доводиться працювати по суботах."),
+                ex("You should drink more water.", "Тобі варто пити більше води."),
+            ),
+            listOf(
+                s("You should go to bed early.", "Тобі варто лягати спати рано.", listOf("must")),
+                s("We have to wear a uniform.", "Ми мусимо носити форму.", listOf("has")),
+                s("You mustn't smoke here.", "Тут не можна курити.", listOf("don't")),
+                s("He doesn't have to come tomorrow.", "Йому не обов'язково приходити завтра.", listOf("mustn't")),
+            ),
+            listOf(
+                g("You look tired. You ___ rest.", "Ти виглядаєш утомленим. Тобі варто відпочити.", "should", "have", "mustn't"),
+                g("She ___ to get up at six every day.", "Їй доводиться вставати о шостій щодня.", "has", "have", "must"),
+                g("You ___ use your phone during the exam.", "Під час іспиту не можна користуватися телефоном.", "mustn't", "don't have to", "shouldn't to"),
+                g("It's Sunday, so I ___ go to work.", "Сьогодні неділя, тож мені не треба йти на роботу.", "don't have to", "mustn't", "doesn't have to"),
+            ),
+        ),
+        TopicSpec(
+            "Умовні речення: if + Present Simple", "B1",
+            """Умовні речення першого типу описують реальну ситуацію в майбутньому та її наслідок:
+If + Present Simple, … will + дієслово.
+If it rains, we will stay at home. — Якщо піде дощ, ми залишимося вдома.
+Зверніть увагу: у частині з if вживаємо теперішній час, хоча українською там майбутній («якщо піде»).
+Частини можна поміняти місцями, тоді кома не потрібна: We will stay at home if it rains.
+Замість if можна вжити when (коли) або unless (якщо не).""",
+            listOf(
+                ex("If you study, you will pass the exam.", "Якщо будеш учитися, складеш іспит."),
+                ex("I'll call you if I have time.", "Я подзвоню тобі, якщо матиму час."),
+                ex("If we recycle, there will be less rubbish.", "Якщо ми будемо переробляти відходи, сміття стане менше."),
+            ),
+            listOf(
+                s("If it rains, we will stay at home.", "Якщо піде дощ, ми залишимося вдома.", listOf("rain"),
+                    listOf("We will stay at home if it rains.")),
+                s("She will be angry if you are late.", "Вона розсердиться, якщо ти запізнишся.", listOf("would"),
+                    listOf("If you are late, she will be angry.")),
+                s("If I have time, I will help you.", "Якщо матиму час, я тобі допоможу.", listOf("had"),
+                    listOf("I will help you if I have time.")),
+                s("What will you do if you miss the train?", "Що ти робитимеш, якщо запізнишся на потяг?", listOf("missed")),
+            ),
+            listOf(
+                g("If you ___ hard, you will succeed.", "Якщо наполегливо працюватимеш, досягнеш успіху.", "work", "will work", "worked"),
+                g("If it is sunny, we ___ go to the beach.", "Якщо буде сонячно, ми підемо на пляж.", "will", "would", "are"),
+                g("I won't go out if it ___ cold.", "Я не вийду надвір, якщо буде холодно.", "is", "will be", "be"),
+                g("We will miss the bus ___ we hurry.", "Ми спізнимося на автобус, якщо не поквапимося.", "unless", "if", "when"),
+            ),
+        ),
     )
 
     private val german = listOf(
@@ -339,6 +492,160 @@ Partizip II правильних дієслів: ge- + основа + -t (machen
                 g("Er sagt, dass er gestern im Kino ___.", "Він каже, що вчора був у кіно.", "war", "ist", "sein"),
             ),
         ),
+        TopicSpec(
+            "Теперішній час: відмінювання дієслів", "A1",
+            """Більшість німецьких дієслів у теперішньому часі відмінюються за зразком: від інфінітива відкидаємо -en і додаємо закінчення.
+machen: ich mache, du machst, er / sie / es macht, wir machen, ihr macht, sie / Sie machen.
+Якщо основа закінчується на -t або -d, додаємо -e-: du arbeitest, er arbeitet.
+У деяких сильних дієсловах у формах du і er / sie / es змінюється голосна: fahren → du fährst, er fährt; sprechen → du sprichst, er spricht.""",
+            listOf(
+                ex("Ich wohne in Kiew.", "Я живу в Києві."),
+                ex("Du arbeitest viel.", "Ти багато працюєш."),
+                ex("Er spricht gut Deutsch.", "Він добре розмовляє німецькою."),
+            ),
+            listOf(
+                s("Wir kochen heute zusammen.", "Сьогодні ми готуємо разом.", listOf("kocht"),
+                    listOf("Heute kochen wir zusammen.")),
+                s("Was machst du am Wochenende?", "Що ти робиш на вихідних?", listOf("macht")),
+                s("Sie fährt mit dem Bus.", "Вона їде автобусом.", listOf("fahrt")),
+                s("Ihr lernt sehr schnell.", "Ви дуже швидко вчитеся.", listOf("lernen")),
+            ),
+            listOf(
+                g("Ich ___ gern Musik.", "Я люблю слухати музику.", "höre", "hört", "hören"),
+                g("Du ___ in einer Bank.", "Ти працюєш у банку.", "arbeitest", "arbeitst", "arbeitet"),
+                g("Er ___ nach Hause.", "Він їде додому.", "fährt", "fahrt", "fahre"),
+                g("Wir ___ Deutsch.", "Ми вчимо німецьку.", "lernen", "lernt", "lerne"),
+            ),
+        ),
+        TopicSpec(
+            "Заперечення: nicht і kein", "A1",
+            """У німецькій є два способи заперечення:
+• kein — заперечує іменник з неозначеним артиклем або без артикля і відмінюється як ein: kein Auto, keine Zeit, keine Kinder.
+Ich habe ein Auto. → Ich habe kein Auto.
+• nicht — заперечує дієслово, прикметник, прислівник або іменник з означеним артиклем: Ich schlafe nicht. Das ist nicht teuer.
+Nicht зазвичай стоїть у кінці речення або перед словом, яке заперечує.""",
+            listOf(
+                ex("Ich habe keine Zeit.", "У мене немає часу."),
+                ex("Das Zimmer ist nicht groß.", "Кімната невелика."),
+                ex("Wir haben keinen Fernseher.", "У нас немає телевізора."),
+            ),
+            listOf(
+                s("Ich trinke keinen Kaffee.", "Я не п'ю каву.", listOf("nicht")),
+                s("Er kommt heute nicht.", "Він сьогодні не прийде.", listOf("kein")),
+                s("Das ist keine Küche.", "Це не кухня.", listOf("nicht")),
+                s("Die Wohnung ist nicht teuer.", "Квартира недорога.", listOf("keine")),
+            ),
+            listOf(
+                g("Ich habe ___ Bruder.", "У мене немає брата.", "keinen", "nicht", "kein"),
+                g("Sie arbeitet heute ___.", "Вона сьогодні не працює.", "nicht", "kein", "keine"),
+                g("Wir haben ___ Kinder.", "У нас немає дітей.", "keine", "kein", "nicht"),
+                g("Das Essen ist ___ gut.", "Їжа не смачна.", "nicht", "kein", "keine"),
+            ),
+        ),
+        TopicSpec(
+            "Знахідний відмінок (Akkusativ)", "A2",
+            """Akkusativ — відмінок прямого додатка (кого? що?), наприклад після haben, kaufen, sehen, brauchen, essen.
+Змінюється лише артикль чоловічого роду:
+• der → den, ein → einen, kein → keinen, mein → meinen: Ich kaufe den Tisch. Ich habe einen Bruder.
+• die, das і множина не змінюються: Ich sehe die Frau. Er liest das Buch.
+Прийменники für, ohne, durch, gegen, um завжди вимагають Akkusativ: für den Vater.""",
+            listOf(
+                ex("Ich brauche einen Stuhl.", "Мені потрібен стілець."),
+                ex("Wir besuchen den Onkel.", "Ми відвідуємо дядька."),
+                ex("Das Geschenk ist für meinen Vater.", "Подарунок для мого тата."),
+            ),
+            listOf(
+                s("Wir brauchen einen Arzt.", "Нам потрібен лікар.", listOf("ein")),
+                s("Sie sieht den Hund.", "Вона бачить собаку.", listOf("der")),
+                s("Das Hemd ist für meinen Bruder.", "Сорочка для мого брата.", listOf("mein")),
+                s("Kennst du den Mann?", "Ти знаєш того чоловіка?", listOf("der")),
+            ),
+            listOf(
+                g("Ich habe ___ Hund.", "У мене є собака.", "einen", "ein", "eine"),
+                g("Er kauft ___ Tisch.", "Він купує стіл.", "den", "der", "dem"),
+                g("Wir sehen ___ Film.", "Ми дивимося фільм.", "einen", "ein", "einem"),
+                g("Das ist für ___ Mutter.", "Це для моєї мами.", "meine", "meinen", "meiner"),
+            ),
+        ),
+        TopicSpec(
+            "Давальний відмінок (Dativ)", "A2",
+            """Dativ — відмінок непрямого додатка (кому? чому?), а також після прийменників mit, nach, bei, von, zu, aus, seit.
+Артиклі в Dativ:
+• der і das → dem: mit dem Bus, mit dem Auto
+• die → der: mit der Mutter
+• множина → den, а іменник отримує -n: mit den Kindern
+Неозначені: einem, einer. Злиття: zu dem → zum, zu der → zur, bei dem → beim, von dem → vom.
+Деякі дієслова завжди вимагають Dativ: helfen, danken, gefallen, gehören: Ich helfe dem Kind.""",
+            listOf(
+                ex("Ich fahre mit dem Zug.", "Я їду потягом."),
+                ex("Er wohnt bei seiner Tante.", "Він живе в тітки."),
+                ex("Das Kleid gefällt mir.", "Ця сукня мені подобається."),
+            ),
+            listOf(
+                s("Ich gehe zum Arzt.", "Я йду до лікаря.", listOf("zur")),
+                s("Sie hilft ihrer Mutter.", "Вона допомагає своїй мамі.", listOf("ihre")),
+                s("Wir fahren mit dem Bus.", "Ми їдемо автобусом.", listOf("den")),
+                s("Das Buch gehört dem Lehrer.", "Книжка належить учителеві.", listOf("den")),
+            ),
+            listOf(
+                g("Ich spiele mit ___ Kindern.", "Я граюся з дітьми.", "den", "die", "dem"),
+                g("Wir gehen ___ Apotheke.", "Ми йдемо до аптеки.", "zur", "zum", "zu"),
+                g("Sie dankt ___ Freund.", "Вона дякує другові.", "dem", "den", "der"),
+                g("Ich komme aus ___ Ukraine.", "Я з України.", "der", "die", "dem"),
+            ),
+        ),
+        TopicSpec(
+            "Відносні речення (Relativsätze)", "B1",
+            """Відносне речення уточнює іменник і відповідає українському «який, яка, яке».
+Відносний займенник бере рід і число того іменника, до якого відноситься, а відмінок — за роллю в підрядному реченні:
+• Nominativ: der, die, das, мн. die — Der Mann, der dort steht, ist mein Lehrer.
+• Akkusativ: den, die, das, мн. die — Der Film, den ich gesehen habe, war gut.
+• Dativ: dem, der, dem, мн. denen — Die Freundin, der ich helfe, heißt Anna.
+Як і в усіх підрядних реченнях, відмінюване дієслово стоїть у кінці.""",
+            listOf(
+                ex("Das ist die Frau, die in Berlin wohnt.", "Це жінка, яка живе в Берліні."),
+                ex("Der Kuchen, den du gebacken hast, ist lecker.", "Пиріг, який ти спік, смачний."),
+                ex("Das Kind, dem ich helfe, ist sehr nett.", "Дитина, якій я допомагаю, дуже мила."),
+            ),
+            listOf(
+                s("Das ist der Freund, der in Wien wohnt.", "Це друг, який живе у Відні.", listOf("den")),
+                s("Wo ist das Buch, das ich gekauft habe?", "Де книжка, яку я купив?", listOf("die")),
+                s("Die Stadt, die ich liebe, ist Lwiw.", "Місто, яке я люблю, — Львів.", listOf("das")),
+                s("Der Mann, den wir gesehen haben, ist Arzt.", "Чоловік, якого ми бачили, — лікар.", listOf("dem")),
+            ),
+            listOf(
+                g("Der Mann, ___ dort steht, ist mein Vater.", "Чоловік, який там стоїть, — мій батько.", "der", "den", "die"),
+                g("Die Jacke, ___ ich gekauft habe, ist warm.", "Куртка, яку я купив, тепла.", "die", "der", "den"),
+                g("Das Kind, ___ ich helfe, ist sieben.", "Дитині, якій я допомагаю, сім років.", "dem", "das", "den"),
+                g("Der Film, ___ wir gesehen haben, war spannend.", "Фільм, який ми подивилися, був захопливим.", "den", "der", "dem"),
+            ),
+        ),
+        TopicSpec(
+            "Konjunktiv II: würde, hätte, wäre", "B1",
+            """Konjunktiv II виражає бажання, ввічливе прохання і нереальну умову («якби…»).
+• würde + інфінітив — для більшості дієслів: Ich würde gern reisen.
+• hätte (від haben) і wäre (від sein): Ich hätte gern einen Kaffee. Wenn ich reich wäre, …
+• könnte (від können) — ввічливе прохання: Könnten Sie mir helfen?
+Нереальна умова: Wenn ich Zeit hätte, würde ich mehr lesen. — Якби я мав час, я читав би більше.""",
+            listOf(
+                ex("Ich würde gern nach Italien fahren.", "Я б охоче поїхав до Італії."),
+                ex("Wenn ich Zeit hätte, würde ich dir helfen.", "Якби я мав час, я б тобі допоміг."),
+                ex("Könnten Sie das Fenster schließen?", "Ви не могли б зачинити вікно?"),
+            ),
+            listOf(
+                s("Ich hätte gern ein Wasser.", "Я б хотів води.", listOf("habe")),
+                s("Könntest du mir helfen?", "Ти не міг би мені допомогти?", listOf("kannst")),
+                s("Wenn ich reich wäre, würde ich reisen.", "Якби я був багатим, я б подорожував.", listOf("bin"),
+                    listOf("Ich würde reisen, wenn ich reich wäre.")),
+                s("Er würde gern Arzt werden.", "Він хотів би стати лікарем.", listOf("wird")),
+            ),
+            listOf(
+                g("Ich ___ gern einen Tee.", "Я б випив чаю.", "hätte", "habe", "wäre"),
+                g("Wenn ich du ___, würde ich gehen.", "Якби я був тобою, я б пішов.", "wäre", "bin", "hätte"),
+                g("___ Sie mir bitte helfen?", "Ви не могли б мені допомогти?", "Könnten", "Konnten", "Kann"),
+                g("Wir ___ gern am Meer wohnen.", "Ми б хотіли жити біля моря.", "würden", "werden", "wären"),
+            ),
+        ),
     )
 
     private val spanish = listOf(
@@ -491,17 +798,172 @@ Voy a estudiar. — Я збираюся вчитися. ¿Vas a venir? — Ти 
                 g("Todavía no he ___ la carta.", "Я ще не написав листа.", "escrito", "escribido", "escribo"),
             ),
         ),
+        TopicSpec(
+            "Дієслова на -er та -ir", "A1",
+            """Правильні дієслова на -er (comer, beber, leer) і -ir (vivir, escribir, abrir) відмінюються так само, як на -ar: відкидаємо закінчення інфінітива і додаємо закінчення особи.
+• comer: como, comes, come, comemos, coméis, comen
+• vivir: vivo, vives, vive, vivimos, vivís, viven
+Закінчення -er та -ir різняться лише у формах nosotros і vosotros: comemos / vivimos, coméis / vivís.""",
+            listOf(
+                ex("Como pan con queso.", "Я їм хліб із сиром."),
+                ex("¿Dónde vives?", "Де ти живеш?"),
+                ex("Mis padres leen mucho.", "Мої батьки багато читають."),
+            ),
+            listOf(
+                s("Vivimos en una casa grande.", "Ми живемо у великому будинку.", listOf("vivemos")),
+                s("Ella escribe una carta.", "Вона пише листа.", listOf("escribo")),
+                s("¿Bebes café por la mañana?", "Ти п'єш каву вранці?", listOf("bebe")),
+                s("Ellos comen en la cocina.", "Вони їдять на кухні.", listOf("comemos")),
+            ),
+            listOf(
+                g("Yo ___ en Kiev.", "Я живу в Києві.", "vivo", "vive", "vives"),
+                g("Nosotros ___ mucha agua.", "Ми п'ємо багато води.", "bebemos", "bebéis", "beben"),
+                g("Tú ___ muy rápido.", "Ти дуже швидко читаєш.", "lees", "lee", "leo"),
+                g("Vosotros ___ la ventana.", "Ви відчиняєте вікно.", "abrís", "abréis", "abren"),
+            ),
+        ),
+        TopicSpec(
+            "Tener і hay", "A1",
+            """Дієслово tener («мати») неправильне: tengo, tienes, tiene, tenemos, tenéis, tienen.
+Ним кажуть і про вік: Tengo veinte años. — Мені двадцять років.
+Tener que + інфінітив означає «мусити»: Tengo que trabajar.
+Hay — незмінна форма, що означає «є, знаходиться» (як англійське there is / there are): Hay un parque cerca. Hay dos camas en la habitación.
+Після hay не вживають означеного артикля: Hay una farmacia aquí, але La farmacia está aquí.""",
+            listOf(
+                ex("Tengo dos hermanos.", "У мене двоє братів."),
+                ex("¿Cuántos años tienes?", "Скільки тобі років?"),
+                ex("Hay una mesa en la cocina.", "На кухні є стіл."),
+            ),
+            listOf(
+                s("Mi hermana tiene un perro.", "У моєї сестри є собака.", listOf("tengo")),
+                s("Hay tres sillas en la habitación.", "У кімнаті три стільці.", listOf("están")),
+                s("Tenemos que estudiar hoy.", "Сьогодні ми мусимо вчитися.", listOf("tienen"),
+                    listOf("Hoy tenemos que estudiar.")),
+                s("¿Hay un banco cerca de aquí?", "Тут поблизу є банк?", listOf("está")),
+            ),
+            listOf(
+                g("Yo ___ veinte años.", "Мені двадцять років.", "tengo", "tiene", "soy"),
+                g("___ un supermercado en mi calle.", "На моїй вулиці є супермаркет.", "Hay", "Está", "Es"),
+                g("Ellos ___ una casa grande.", "Вони мають великий будинок.", "tienen", "tenemos", "hay"),
+                g("Tú ___ que descansar.", "Тобі треба відпочити.", "tienes", "tiene", "hay"),
+            ),
+        ),
+        TopicSpec(
+            "Pretérito indefinido: hablé, comí", "A2",
+            """Pretérito indefinido — минулий час для завершених дій у завершений період: ayer, el año pasado, en 2020.
+Правильні дієслова:
+• -ar: hablé, hablaste, habló, hablamos, hablasteis, hablaron
+• -er / -ir: comí, comiste, comió, comimos, comisteis, comieron
+Часті неправильні: ir і ser → fui, fuiste, fue, fuimos, fuisteis, fueron; tener → tuve; hacer → hice, hizo; estar → estuve.
+Порівняйте: Hoy he comido paella (pretérito perfecto: період ще триває) — Ayer comí paella (indefinido).""",
+            listOf(
+                ex("Ayer trabajé mucho.", "Учора я багато працював."),
+                ex("El año pasado fuimos a Italia.", "Торік ми їздили до Італії."),
+                ex("¿Qué hiciste el sábado?", "Що ти робив у суботу?"),
+            ),
+            listOf(
+                s("Ayer compré una chaqueta.", "Учора я купив куртку.", listOf("compro"),
+                    listOf("Compré una chaqueta ayer.")),
+                s("Ella vivió en Madrid dos años.", "Вона два роки жила в Мадриді.", listOf("vive")),
+                s("¿Dónde estuviste ayer?", "Де ти був учора?", listOf("estaste")),
+                s("Mis amigos fueron al médico.", "Мої друзі ходили до лікаря.", listOf("fue")),
+            ),
+            listOf(
+                g("Ayer yo ___ con mi madre.", "Учора я розмовляв з мамою.", "hablé", "habló", "hablo"),
+                g("La semana pasada ellos ___ a Barcelona.", "Минулого тижня вони їздили до Барселони.", "fueron", "fue", "van"),
+                g("¿Qué ___ tú el domingo?", "Що ти робив у неділю?", "hiciste", "hizo", "haces"),
+                g("Anoche nosotros ___ pizza.", "Учора ввечері ми їли піцу.", "comimos", "comieron", "comió"),
+            ),
+        ),
+        TopicSpec(
+            "Зворотні дієслова", "A2",
+            """Зворотні дієслова мають займенник se в інфінітиві: levantarse (вставати), llamarse (називатися), ducharse (приймати душ), acostarse (лягати спати).
+Займенник змінюється за особами і стоїть перед дієсловом:
+me levanto, te levantas, se levanta, nos levantamos, os levantáis, se levantan.
+З інфінітивом займенник можна приєднати в кінці: Voy a ducharme = Me voy a duchar.""",
+            listOf(
+                ex("Me llamo Olena.", "Мене звати Олена."),
+                ex("¿A qué hora te levantas?", "О котрій ти встаєш?"),
+                ex("Nos acostamos a las once.", "Ми лягаємо спати об одинадцятій."),
+            ),
+            listOf(
+                s("Me ducho por la mañana.", "Я приймаю душ уранці.", listOf("se")),
+                s("Mi hermano se llama Pablo.", "Мого брата звати Пабло.", listOf("te")),
+                s("¿A qué hora te acuestas?", "О котрій ти лягаєш спати?", listOf("me")),
+                s("Nos levantamos muy temprano.", "Ми встаємо дуже рано.", listOf("se")),
+            ),
+            listOf(
+                g("Yo ___ levanto a las siete.", "Я встаю о сьомій.", "me", "se", "te"),
+                g("¿Cómo ___ llamas?", "Як тебе звати?", "te", "se", "me"),
+                g("Ellos ___ acuestan tarde.", "Вони лягають спати пізно.", "se", "nos", "os"),
+                g("Nosotros ___ duchamos después del gimnasio.", "Ми приймаємо душ після спортзалу.", "nos", "se", "os"),
+            ),
+        ),
+        TopicSpec(
+            "Pretérito imperfecto: era, vivía", "B1",
+            """Pretérito imperfecto описує минуле як тло: звички («бувало»), опис людей і місць, дії, що тривали.
+• -ar: hablaba, hablabas, hablaba, hablábamos, hablabais, hablaban
+• -er / -ir: comía, comías, comía, comíamos, comíais, comían
+Неправильних лише три: ser (era), ir (iba), ver (veía).
+Часто вживається з виразами cuando era niño, siempre, todos los días, antes.
+Imperfecto — тло, indefinido — подія на цьому тлі: Llovía cuando salí de casa.""",
+            listOf(
+                ex("Cuando era niño, vivía en el campo.", "Коли я був дитиною, я жив у селі."),
+                ex("Antes iba al trabajo en autobús.", "Раніше я їздив на роботу автобусом."),
+                ex("La casa era grande y tenía jardín.", "Будинок був великий і мав сад."),
+            ),
+            listOf(
+                s("De niño jugaba en el bosque.", "У дитинстві я грався в лісі.", listOf("jugué")),
+                s("Mi abuela siempre cocinaba los domingos.", "Моя бабуся завжди готувала по неділях.", listOf("cocinó")),
+                s("Hacía sol cuando llegamos.", "Світило сонце, коли ми приїхали.", listOf("hizo"),
+                    listOf("Cuando llegamos hacía sol.")),
+                s("Antes teníamos un perro.", "Раніше в нас був собака.", listOf("tuvimos"),
+                    listOf("Teníamos un perro antes.")),
+            ),
+            listOf(
+                g("Cuando ___ pequeño, vivía en Lviv.", "Коли я був малим, я жив у Львові.", "era", "fui", "soy"),
+                g("Todos los veranos ___ a la playa.", "Щоліта ми їздили на пляж.", "íbamos", "fuimos", "vamos"),
+                g("Mi abuelo ___ muy generoso.", "Мій дідусь був дуже щедрим.", "era", "eras", "eran"),
+                g("Antes la gente no ___ el plástico.", "Раніше люди не переробляли пластик.", "reciclaba", "reciclé", "recicla"),
+            ),
+        ),
+        TopicSpec(
+            "Займенники lo, la, le", "B1",
+            """Займенники-додатки замінюють іменник, щоб не повторювати його:
+• прямий додаток (кого? що?): lo (чоловічий рід), la (жіночий рід), los, las: ¿Ves el bosque? — Sí, lo veo.
+• непрямий додаток (кому?): le, les: Le escribo una carta a mi madre.
+Займенник стоїть перед відмінюваним дієсловом: Lo compro. З інфінітивом його можна приєднати в кінці: Voy a comprarlo.
+Якщо поруч опиняються le / les і lo / la, то le / les стає se: Se lo doy (а не «le lo doy»).""",
+            listOf(
+                ex("¿Conoces a Marta? — Sí, la conozco.", "Ти знаєш Марту? — Так, знаю."),
+                ex("Le doy un regalo a mi padre.", "Я даю подарунок батькові."),
+                ex("Este libro es bueno, ¿lo quieres?", "Ця книжка хороша, хочеш її?"),
+            ),
+            listOf(
+                s("El vestido es bonito, lo compro.", "Сукня гарна, я її куплю.", listOf("la")),
+                s("Le escribo un mensaje a mi amiga.", "Я пишу повідомлення подрузі.", listOf("La")),
+                s("Voy a llamarla mañana.", "Я подзвоню їй завтра.", listOf("lo")),
+                s("Se lo doy a mi hermano.", "Я даю це братові.", listOf("le")),
+            ),
+            listOf(
+                g("¿Tienes el pasaporte? — Sí, ___ tengo.", "Маєш паспорт? — Так, маю.", "lo", "la", "le"),
+                g("¿Dónde está la chaqueta? — No ___ veo.", "Де куртка? — Не бачу її.", "la", "lo", "le"),
+                g("___ doy las gracias a mis profesores.", "Я дякую своїм учителям.", "Les", "Los", "Las"),
+                g("Compré flores y ___ di a mi madre.", "Я купив квіти й подарував їх мамі.", "se las", "le las", "las le"),
+            ),
+        ),
     )
 
     private val byCourse = listOf("en" to english, "de" to german, "es" to spanish)
 
     val topics: List<GrammarTopicDto> = byCourse.flatMapIndexed { ci, (code, specs) ->
+        val order = SeedData.levelOrder(specs.map { it.level })
         specs.mapIndexed { ti, t ->
             val topicId = (ci + 1) * 100L + 50 + (ti + 1)
             GrammarTopicDto(
                 id = topicId,
                 courseCode = code,
-                orderIndex = ti + 1,
+                orderIndex = order[ti],
                 title = t.title,
                 level = t.level,
                 rule = t.rule,
@@ -513,7 +975,7 @@ Voy a estudiar. — Я збираюся вчитися. ¿Vas a venir? — Ти 
                     GapDto(topicId * 100 + 50 + (i + 1), gap.sentence, gap.translation, gap.options, correctIndex = 0)
                 },
             )
-        }
+        }.sortedBy { it.orderIndex }
     }
 
     fun topicsFor(courseCode: String): List<GrammarTopicDto> = topics.filter { it.courseCode == courseCode }

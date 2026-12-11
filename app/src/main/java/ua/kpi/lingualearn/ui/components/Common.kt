@@ -111,6 +111,12 @@ fun lessonEmoji(title: String): String = when {
     title.startsWith("Міст") -> "🏙️"
     title.startsWith("Подорож") -> "✈️"
     title.startsWith("Робот") -> "💼"
+    title.startsWith("Числа") -> "🕒"
+    title.startsWith("Дім") -> "🏠"
+    title.startsWith("Покуп") -> "🛍️"
+    title.startsWith("Здоров") -> "🩺"
+    title.startsWith("Почут") -> "💬"
+    title.startsWith("Природ") -> "🌿"
     else -> "📘"
 }
 

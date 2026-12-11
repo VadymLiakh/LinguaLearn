@@ -82,6 +82,15 @@ object DatabaseFactory {
                     it[example] = w.example
                 }
             }
+        // Нові уроки і теми вставляються в курс за рівнем, тому порядок наявних теж оновлюємо.
+        val lessonOrder = LessonsTable.selectAll().associate { it[LessonsTable.id] to it[LessonsTable.orderIndex] }
+        SeedData.lessons.filter { it.id in lessonIds && lessonOrder[it.id] != it.orderIndex }.forEach { l ->
+            LessonsTable.update({ LessonsTable.id eq l.id }) { it[orderIndex] = l.orderIndex }
+        }
+        val topicOrder = GrammarTopicsTable.selectAll().associate { it[GrammarTopicsTable.id] to it[GrammarTopicsTable.orderIndex] }
+        GrammarSeed.topics.filter { topicOrder[it.id] != null && topicOrder[it.id] != it.orderIndex }.forEach { t ->
+            GrammarTopicsTable.update({ GrammarTopicsTable.id eq t.id }) { it[orderIndex] = t.orderIndex }
+        }
         val topicIds = GrammarTopicsTable.selectAll().map { it[GrammarTopicsTable.id] }.toSet()
         val newTopics = GrammarSeed.topics.filter { it.id !in topicIds }
         GrammarTopicsTable.batchInsert(newTopics) { t ->

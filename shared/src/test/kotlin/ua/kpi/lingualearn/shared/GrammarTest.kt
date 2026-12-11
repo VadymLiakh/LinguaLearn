@@ -43,7 +43,17 @@ class GrammarTest {
     @Test
     fun `grammar seed is consistent`() {
         val topics = GrammarSeed.topics
-        assertEquals(18, topics.size)
+        assertEquals(36, topics.size)
+        // Кожен розділ курсу: урок слів + граматична тема; порядок у курсі — від A1 до B1.
+        SeedData.courses.forEach { c ->
+            val lessons = SeedData.lessonsFor(c.code).sortedBy { it.orderIndex }
+            val courseTopics = GrammarSeed.topicsFor(c.code).sortedBy { it.orderIndex }
+            assertEquals(12, lessons.size)
+            assertEquals(lessons.size, courseTopics.size)
+            assertEquals((1..12).toList(), lessons.map { it.orderIndex })
+            assertEquals((1..12).toList(), courseTopics.map { it.orderIndex })
+            assertEquals(lessons.map { it.level }, courseTopics.map { it.level })
+        }
         assertTrue(SeedData.courses.all { c -> GrammarSeed.topicsFor(c.code).isNotEmpty() })
         val itemIds = topics.flatMap { t -> t.sentences.map { it.id } + t.gaps.map { it.id } }
         assertEquals(itemIds.size, itemIds.toSet().size)

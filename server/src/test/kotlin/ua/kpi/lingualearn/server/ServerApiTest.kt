@@ -53,10 +53,10 @@ class ServerApiTest {
     fun `courses and lessons are seeded`() = withServer { client ->
         val courses: List<CourseDto> = client.get("/api/courses").body()
         assertEquals(listOf("de", "en", "es"), courses.map { it.code })
-        assertEquals(6, courses.first { it.code == "en" }.lessonCount)
+        assertEquals(12, courses.first { it.code == "en" }.lessonCount)
 
         val lessons: List<LessonDto> = client.get("/api/courses/en/lessons?words=true").body()
-        assertEquals(6, lessons.size)
+        assertEquals(12, lessons.size)
         assertTrue(lessons.all { it.words.size == 8 })
 
         val lesson: LessonDto = client.get("/api/lessons/101").body()

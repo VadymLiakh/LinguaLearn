@@ -75,6 +75,66 @@ object SeedData {
             w("employee", "працівник", "/ɪmˈplɔɪiː/", "The company has 200 employees."),
             w("improve", "покращувати", "/ɪmˈpruːv/", "I want to improve my English."),
         )),
+        LessonSpec("Числа і час", "Numbers and time", "A1", listOf(
+            w("two", "два", "/tuː/", "I have two brothers."),
+            w("ten", "десять", "/ten/", "The shop opens at ten."),
+            w("hundred", "сто", "/ˈhʌndrəd/", "The book costs a hundred hryvnias."),
+            w("hour", "година", "/ˈaʊə/", "The lesson lasts an hour."),
+            w("minute", "хвилина", "/ˈmɪnɪt/", "Wait a minute, please."),
+            w("today", "сьогодні", "/təˈdeɪ/", "Today is Monday."),
+            w("tomorrow", "завтра", "/təˈmɒrəʊ/", "See you tomorrow."),
+            w("week", "тиждень", "/wiːk/", "A week has seven days."),
+        )),
+        LessonSpec("Дім", "Home", "A1", listOf(
+            w("house", "будинок", "/haʊs/", "They live in a big house."),
+            w("room", "кімната", "/ruːm/", "My room is small but cosy."),
+            w("kitchen", "кухня", "/ˈkɪtʃɪn/", "We have breakfast in the kitchen."),
+            w("bed", "ліжко", "/bed/", "The bed is very comfortable."),
+            w("table", "стіл", "/ˈteɪbl/", "The keys are on the table."),
+            w("chair", "стілець", "/tʃeə/", "Sit on this chair, please."),
+            w("window", "вікно", "/ˈwɪndəʊ/", "Open the window, please."),
+            w("door", "двері", "/dɔː/", "Close the door, please."),
+        )),
+        LessonSpec("Покупки й одяг", "Shopping and clothes", "A2", listOf(
+            w("shirt", "сорочка", "/ʃɜːt/", "He is wearing a white shirt."),
+            w("shoes", "взуття", "/ʃuːz/", "These shoes are too small."),
+            w("dress", "сукня", "/dres/", "She bought a red dress."),
+            w("jacket", "куртка", "/ˈdʒækɪt/", "Take your jacket, it's cold."),
+            w("price", "ціна", "/praɪs/", "What is the price of this bag?"),
+            w("cheap", "дешевий", "/tʃiːp/", "This T-shirt is very cheap."),
+            w("expensive", "дорогий", "/ɪkˈspensɪv/", "The hotel is too expensive."),
+            w("size", "розмір", "/saɪz/", "Do you have this in a smaller size?"),
+        )),
+        LessonSpec("Здоров'я", "Health", "A2", listOf(
+            w("head", "голова", "/hed/", "My head hurts."),
+            w("doctor", "лікар", "/ˈdɒktə/", "You should see a doctor."),
+            w("medicine", "ліки", "/ˈmedsn/", "Take this medicine twice a day."),
+            w("pain", "біль", "/peɪn/", "I have a pain in my back."),
+            w("healthy", "здоровий", "/ˈhelθi/", "Vegetables are healthy."),
+            w("ill", "хворий", "/ɪl/", "She is ill today."),
+            w("tooth", "зуб", "/tuːθ/", "My tooth hurts."),
+            w("pharmacy", "аптека", "/ˈfɑːməsi/", "The pharmacy is open until nine."),
+        )),
+        LessonSpec("Почуття і характер", "Feelings and character", "B1", listOf(
+            w("proud", "гордий", "/praʊd/", "I am proud of my sister."),
+            w("worried", "стурбований", "/ˈwʌrid/", "She looks worried about the exam."),
+            w("confident", "впевнений", "/ˈkɒnfɪdənt/", "He feels confident before the interview."),
+            w("generous", "щедрий", "/ˈdʒenərəs/", "My grandfather is very generous."),
+            w("jealous", "заздрісний", "/ˈdʒeləs/", "Don't be jealous of other people."),
+            w("patient", "терплячий", "/ˈpeɪʃnt/", "A good teacher is patient."),
+            w("disappointed", "розчарований", "/ˌdɪsəˈpɔɪntɪd/", "We were disappointed with the film."),
+            w("reliable", "надійний", "/rɪˈlaɪəbl/", "She is a reliable friend."),
+        )),
+        LessonSpec("Природа і довкілля", "Nature and environment", "B1", listOf(
+            w("environment", "довкілля", "/ɪnˈvaɪrənmənt/", "We must protect the environment."),
+            w("pollution", "забруднення", "/pəˈluːʃn/", "Air pollution is a big problem in cities."),
+            w("climate", "клімат", "/ˈklaɪmət/", "The climate is changing."),
+            w("forest", "ліс", "/ˈfɒrɪst/", "We went for a walk in the forest."),
+            w("recycle", "переробляти", "/ˌriːˈsaɪkl/", "We recycle paper and glass."),
+            w("rubbish", "сміття", "/ˈrʌbɪʃ/", "Plastic rubbish harms the sea."),
+            w("energy", "енергія", "/ˈenədʒi/", "Solar energy is clean."),
+            w("nature", "природа", "/ˈneɪtʃə/", "I love being close to nature."),
+        )),
     )
 
     private val german = listOf(
@@ -137,6 +197,66 @@ object SeedData {
             w("die Vorlesung", "лекція", "[ˈfoːɐ̯leːzʊŋ]", "Die Vorlesung beginnt um neun."),
             w("der Termin", "зустріч, запис", "[tɛʁˈmiːn]", "Ich habe morgen einen Termin."),
             w("verbessern", "покращувати", "[fɛɐ̯ˈbɛsɐn]", "Ich will mein Deutsch verbessern."),
+        )),
+        LessonSpec("Числа і час", "Zahlen und Zeit", "A1", listOf(
+            w("zwei", "два", "[tsvaɪ̯]", "Ich habe zwei Brüder."),
+            w("zehn", "десять", "[tseːn]", "Der Laden öffnet um zehn."),
+            w("hundert", "сто", "[ˈhʊndɐt]", "Das kostet hundert Euro."),
+            w("die Stunde", "година", "[ˈʃtʊndə]", "Der Kurs dauert eine Stunde."),
+            w("die Minute", "хвилина", "[miˈnuːtə]", "Warte bitte eine Minute."),
+            w("heute", "сьогодні", "[ˈhɔɪ̯tə]", "Heute ist Montag."),
+            w("morgen", "завтра", "[ˈmɔʁɡn̩]", "Bis morgen!"),
+            w("die Woche", "тиждень", "[ˈvɔxə]", "Die Woche hat sieben Tage."),
+        )),
+        LessonSpec("Дім", "Wohnen", "A1", listOf(
+            w("das Haus", "будинок", "[haʊ̯s]", "Das Haus ist groß."),
+            w("das Zimmer", "кімната", "[ˈtsɪmɐ]", "Mein Zimmer ist klein."),
+            w("die Küche", "кухня", "[ˈkʏçə]", "Wir frühstücken in der Küche."),
+            w("das Bett", "ліжко", "[bɛt]", "Das Bett ist bequem."),
+            w("der Tisch", "стіл", "[tɪʃ]", "Die Schlüssel liegen auf dem Tisch."),
+            w("der Stuhl", "стілець", "[ʃtuːl]", "Setz dich bitte auf den Stuhl."),
+            w("das Fenster", "вікно", "[ˈfɛnstɐ]", "Mach bitte das Fenster auf."),
+            w("die Tür", "двері", "[tyːɐ̯]", "Die Tür ist offen."),
+        )),
+        LessonSpec("Покупки й одяг", "Einkaufen und Kleidung", "A2", listOf(
+            w("das Hemd", "сорочка", "[hɛmt]", "Er trägt ein weißes Hemd."),
+            w("die Schuhe", "взуття", "[ˈʃuːə]", "Die Schuhe sind zu klein."),
+            w("das Kleid", "сукня", "[klaɪ̯t]", "Sie kauft ein rotes Kleid."),
+            w("die Jacke", "куртка", "[ˈjakə]", "Nimm deine Jacke mit, es ist kalt."),
+            w("der Preis", "ціна", "[pʁaɪ̯s]", "Wie hoch ist der Preis?"),
+            w("billig", "дешевий", "[ˈbɪlɪç]", "Das T-Shirt ist sehr billig."),
+            w("teuer", "дорогий", "[ˈtɔɪ̯ɐ]", "Das Hotel ist zu teuer."),
+            w("die Größe", "розмір", "[ˈɡʁøːsə]", "Haben Sie das in einer kleineren Größe?"),
+        )),
+        LessonSpec("Здоров'я", "Gesundheit", "A2", listOf(
+            w("der Kopf", "голова", "[kɔpf]", "Mein Kopf tut weh."),
+            w("der Arzt", "лікар", "[aːɐ̯tst]", "Du solltest zum Arzt gehen."),
+            w("das Medikament", "ліки", "[medikaˈmɛnt]", "Nimm das Medikament zweimal am Tag."),
+            w("die Schmerzen", "біль", "[ˈʃmɛʁtsn̩]", "Ich habe Schmerzen im Rücken."),
+            w("gesund", "здоровий", "[ɡəˈzʊnt]", "Gemüse ist gesund."),
+            w("krank", "хворий", "[kʁaŋk]", "Sie ist heute krank."),
+            w("der Zahn", "зуб", "[tsaːn]", "Mein Zahn tut weh."),
+            w("die Apotheke", "аптека", "[apoˈteːkə]", "Die Apotheke ist bis neun Uhr geöffnet."),
+        )),
+        LessonSpec("Почуття і характер", "Gefühle und Charakter", "B1", listOf(
+            w("stolz", "гордий", "[ʃtɔlts]", "Ich bin stolz auf meine Schwester."),
+            w("besorgt", "стурбований", "[bəˈzɔʁkt]", "Sie ist wegen der Prüfung besorgt."),
+            w("selbstbewusst", "впевнений", "[ˈzɛlpstbəvʊst]", "Er wirkt sehr selbstbewusst."),
+            w("großzügig", "щедрий", "[ˈɡʁoːsˌtsyːɡɪç]", "Mein Großvater ist sehr großzügig."),
+            w("neidisch", "заздрісний", "[ˈnaɪ̯dɪʃ]", "Sei nicht neidisch auf andere."),
+            w("geduldig", "терплячий", "[ɡəˈdʊldɪç]", "Ein guter Lehrer ist geduldig."),
+            w("enttäuscht", "розчарований", "[ɛntˈtɔɪ̯ʃt]", "Wir waren vom Film enttäuscht."),
+            w("zuverlässig", "надійний", "[ˈtsuːfɛɐ̯lɛsɪç]", "Sie ist eine zuverlässige Freundin."),
+        )),
+        LessonSpec("Природа і довкілля", "Natur und Umwelt", "B1", listOf(
+            w("die Umwelt", "довкілля", "[ˈʊmvɛlt]", "Wir müssen die Umwelt schützen."),
+            w("die Verschmutzung", "забруднення", "[fɛɐ̯ˈʃmʊtsʊŋ]", "Die Verschmutzung der Luft ist ein großes Problem."),
+            w("das Klima", "клімат", "[ˈkliːma]", "Das Klima verändert sich."),
+            w("der Wald", "ліс", "[valt]", "Wir gehen im Wald spazieren."),
+            w("recyceln", "переробляти", "[ʁiˈsaɪ̯kl̩n]", "Wir recyceln Papier und Glas."),
+            w("der Müll", "сміття", "[mʏl]", "Plastikmüll schadet dem Meer."),
+            w("die Energie", "енергія", "[enɛʁˈɡiː]", "Sonnenenergie ist sauber."),
+            w("die Natur", "природа", "[naˈtuːɐ̯]", "Ich bin gern in der Natur."),
         )),
     )
 
@@ -201,6 +321,66 @@ object SeedData {
             w("la empresa", "компанія", "[emˈpɾesa]", "La empresa tiene cien empleados."),
             w("mejorar", "покращувати", "[mexoˈɾaɾ]", "Quiero mejorar mi español."),
         )),
+        LessonSpec("Числа і час", "Números y tiempo", "A1", listOf(
+            w("dos", "два", "[dos]", "Tengo dos hermanos."),
+            w("diez", "десять", "[djeθ]", "La tienda abre a las diez."),
+            w("cien", "сто", "[θjen]", "Cuesta cien euros."),
+            w("la hora", "година", "[ˈoɾa]", "La clase dura una hora."),
+            w("el minuto", "хвилина", "[miˈnuto]", "Espera un minuto, por favor."),
+            w("hoy", "сьогодні", "[oj]", "Hoy es lunes."),
+            w("mañana", "завтра", "[maˈɲana]", "Hasta mañana."),
+            w("la semana", "тиждень", "[seˈmana]", "La semana tiene siete días."),
+        )),
+        LessonSpec("Дім", "La casa", "A1", listOf(
+            w("la casa", "будинок", "[ˈkasa]", "Vivimos en una casa grande."),
+            w("la habitación", "кімната", "[aβitaˈθjon]", "Mi habitación es pequeña."),
+            w("la cocina", "кухня", "[koˈθina]", "Desayunamos en la cocina."),
+            w("la cama", "ліжко", "[ˈkama]", "La cama es muy cómoda."),
+            w("la mesa", "стіл", "[ˈmesa]", "Las llaves están en la mesa."),
+            w("la silla", "стілець", "[ˈsiʎa]", "Siéntate en la silla."),
+            w("la ventana", "вікно", "[benˈtana]", "Abre la ventana, por favor."),
+            w("la puerta", "двері", "[ˈpweɾta]", "La puerta está abierta."),
+        )),
+        LessonSpec("Покупки й одяг", "De compras", "A2", listOf(
+            w("la camisa", "сорочка", "[kaˈmisa]", "Lleva una camisa blanca."),
+            w("los zapatos", "взуття", "[θaˈpatos]", "Estos zapatos son pequeños."),
+            w("el vestido", "сукня", "[besˈtiðo]", "Compró un vestido rojo."),
+            w("la chaqueta", "куртка", "[tʃaˈketa]", "Lleva la chaqueta, hace frío."),
+            w("el precio", "ціна", "[ˈpɾeθjo]", "¿Cuál es el precio de este bolso?"),
+            w("barato", "дешевий", "[baˈɾato]", "Este libro es muy barato."),
+            w("caro", "дорогий", "[ˈkaɾo]", "El hotel es demasiado caro."),
+            w("la talla", "розмір", "[ˈtaʎa]", "¿Tiene una talla más pequeña?"),
+        )),
+        LessonSpec("Здоров'я", "La salud", "A2", listOf(
+            w("la cabeza", "голова", "[kaˈβeθa]", "Me duele la cabeza."),
+            w("el médico", "лікар", "[ˈmeðiko]", "Tienes que ir al médico."),
+            w("el medicamento", "ліки", "[meðikaˈmento]", "Toma el medicamento dos veces al día."),
+            w("el dolor", "біль", "[doˈloɾ]", "Tengo dolor de espalda."),
+            w("sano", "здоровий", "[ˈsano]", "Comer fruta es sano."),
+            w("enfermo", "хворий", "[enˈfeɾmo]", "Mi hermano está enfermo."),
+            w("el diente", "зуб", "[ˈdjente]", "Me duele un diente."),
+            w("la farmacia", "аптека", "[faɾˈmaθja]", "La farmacia abre hasta las nueve."),
+        )),
+        LessonSpec("Почуття і характер", "Sentimientos y carácter", "B1", listOf(
+            w("orgulloso", "гордий", "[oɾɣuˈʎoso]", "Estoy orgulloso de mi hermana."),
+            w("preocupado", "стурбований", "[pɾeokuˈpaðo]", "Está preocupado por el examen."),
+            w("seguro", "впевнений", "[seˈɣuɾo]", "Se siente seguro antes de la entrevista."),
+            w("generoso", "щедрий", "[xeneˈɾoso]", "Mi abuelo es muy generoso."),
+            w("envidioso", "заздрісний", "[embiˈðjoso]", "No seas envidioso."),
+            w("paciente", "терплячий", "[paˈθjente]", "Un buen profesor es paciente."),
+            w("decepcionado", "розчарований", "[deθepθjoˈnaðo]", "Estoy decepcionado con la película."),
+            w("fiable", "надійний", "[ˈfjaβle]", "Es una amiga fiable."),
+        )),
+        LessonSpec("Природа і довкілля", "Naturaleza y medio ambiente", "B1", listOf(
+            w("el medio ambiente", "довкілля", "[ˈmeðjo amˈbjente]", "Debemos proteger el medio ambiente."),
+            w("la contaminación", "забруднення", "[kontaminaˈθjon]", "La contaminación del aire es un gran problema."),
+            w("el clima", "клімат", "[ˈklima]", "El clima está cambiando."),
+            w("el bosque", "ліс", "[ˈboske]", "Paseamos por el bosque."),
+            w("reciclar", "переробляти", "[reθiˈklaɾ]", "Reciclamos papel y vidrio."),
+            w("la basura", "сміття", "[baˈsuɾa]", "La basura de plástico daña el mar."),
+            w("la energía", "енергія", "[eneɾˈxia]", "La energía solar es limpia."),
+            w("la naturaleza", "природа", "[natuɾaˈleθa]", "Me encanta la naturaleza."),
+        )),
     )
 
     private data class CourseSpec(val code: String, val title: String, val description: String, val lessons: List<LessonSpec>)
@@ -217,13 +397,25 @@ object SeedData {
         CourseDto(it.code, it.title, NATIVE_CODE, it.description, it.lessons.size)
     }
 
+    /**
+     * Порядкові номери (з 1) елементів курсу, впорядкованих за рівнем A1 → B1 (у межах рівня — як у списку).
+     * Ідентифікатор уроку чи теми залежить від місця у списку, а не від порядку в курсі,
+     * тому нові уроки можна додавати в кінець списку і прогрес користувачів не зсувається.
+     */
+    internal fun levelOrder(levels: List<String>): List<Int> {
+        val result = IntArray(levels.size)
+        levels.indices.sortedBy { CefrLevel.parse(levels[it]).ordinal }.forEachIndexed { pos, i -> result[i] = pos + 1 }
+        return result.toList()
+    }
+
     val lessons: List<LessonDto> = courseSpecs.flatMapIndexed { ci, course ->
+        val order = levelOrder(course.lessons.map { it.level })
         course.lessons.mapIndexed { li, spec ->
             val lessonId = (ci + 1) * 100L + (li + 1)
             LessonDto(
                 id = lessonId,
                 courseCode = course.code,
-                orderIndex = li + 1,
+                orderIndex = order[li],
                 title = spec.title,
                 topic = spec.topic,
                 level = spec.level,
@@ -235,7 +427,7 @@ object SeedData {
                     )
                 },
             )
-        }
+        }.sortedBy { it.orderIndex }
     }
 
     fun lessonsFor(courseCode: String): List<LessonDto> = lessons.filter { it.courseCode == courseCode }
