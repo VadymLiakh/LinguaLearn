@@ -62,6 +62,9 @@ import ua.kpi.lingualearn.ui.components.languageName
 
 val SUPPORTED_LANGUAGES = listOf("uk", "en", "de", "es")
 
+/** Обмеження сервісу перекладу MyMemory на один запит. */
+const val MAX_INPUT = 500
+
 data class TranslatorState(
     val from: String = "en",
     val to: String = "uk",
@@ -82,7 +85,9 @@ class TranslatorViewModel(
     private var job: Job? = null
 
     // Український текст, набраний з англійською розкладкою («ghbdsn»), одразу показуємо як «привіт».
-    fun setInput(text: String) = _state.update { it.copy(input = KeyboardLayout.liveFix(text, it.from == "uk"), error = null) }
+    fun setInput(text: String) = _state.update {
+        it.copy(input = KeyboardLayout.liveFix(text.take(MAX_INPUT), it.from == "uk"), error = null)
+    }
     fun setFrom(code: String) = _state.update { if (code == it.to) it.copy(from = code, to = it.from) else it.copy(from = code) }
     fun setTo(code: String) = _state.update { if (code == it.from) it.copy(to = code, from = it.to) else it.copy(to = code) }
     fun clear() = _state.update { it.copy(input = "", result = null, dictionary = null, error = null, saved = false) }
@@ -162,6 +167,9 @@ fun TranslatorScreen() {
                 trailingIcon = {
                     if (state.input.isNotEmpty()) IconButton(onClick = { vm.clear() }) { Icon(Icons.Filled.Clear, contentDescription = "Очистити") }
                 },
+                supportingText = if (state.input.length > MAX_INPUT - 100) {
+                    { Text("${state.input.length} / $MAX_INPUT") }
+                } else null,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { speechInput(state.from) }) { Icon(Icons.Filled.Mic, contentDescription = "Голосовий ввід") }

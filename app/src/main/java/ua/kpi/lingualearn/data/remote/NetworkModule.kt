@@ -81,7 +81,7 @@ class NetworkModule {
             val parsed = body?.let { runCatching { json.decodeFromString(ErrorResponse.serializer(), it).error }.getOrNull() }
             parsed ?: "Помилка сервера (${e.code()})"
         }
-        is IOException -> "Немає з'єднання з сервером"
+        is IOException -> "Немає з'єднання з сервером. Перевірте, чи він запущений, і адресу в налаштуваннях"
         else -> e.message ?: "Невідома помилка"
     }
 }

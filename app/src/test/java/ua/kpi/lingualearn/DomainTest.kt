@@ -1,6 +1,7 @@
 package ua.kpi.lingualearn
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,7 +22,6 @@ import java.util.TimeZone
 import ua.kpi.lingualearn.domain.StudyWord
 import ua.kpi.lingualearn.shared.GrammarSeed
 import ua.kpi.lingualearn.shared.SentenceBuilder
-import ua.kpi.lingualearn.ui.screens.profile.AuthValidator
 import kotlin.random.Random
 
 class DomainTest {
@@ -137,17 +137,13 @@ class DomainTest {
     }
 
     @Test
-    fun authValidation() {
-        assertNull(AuthValidator.validate("Вадим", "vadym@kpi.ua", "secret1"))
-        assertEquals("Вкажіть ім'я", AuthValidator.validate(" ", "a@b.cc", "secret1"))
-        assertEquals("Некоректний email", AuthValidator.validate(null, "wrong", "secret1"))
-        assertEquals("Пароль має містити щонайменше 6 символів", AuthValidator.validate(null, "a@b.cc", "123"))
-    }
-
-    @Test
     fun serverUrlIsNormalized() {
         assertEquals("http://192.168.0.5:8080/", SettingsStore.normalizeUrl("192.168.0.5:8080"))
         assertEquals("https://api.example.com/", SettingsStore.normalizeUrl(" https://api.example.com "))
+        assertTrue(SettingsStore.isValidUrl("10.0.2.2:8080"))
+        assertFalse(SettingsStore.isValidUrl(""))
+        assertFalse(SettingsStore.isValidUrl("http://"))
+        assertFalse(SettingsStore.isValidUrl("hello world"))
     }
 
     private fun lessons() = listOf("A1", "A1", "A1", "A2", "A2", "B1").mapIndexed { i, level ->

@@ -2,6 +2,7 @@ package ua.kpi.lingualearn.server
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.statement.bodyAsText
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
@@ -118,12 +119,34 @@ class ServerApiTest {
     }
 
     @Test
-    fun `validation rejects short password`() = withServer { client ->
-        val r = client.post("/api/auth/register") {
+    fun `registration and login validation`() = withServer { client ->
+        suspend fun register(body: RegisterRequest) = client.post("/api/auth/register") {
             contentType(ContentType.Application.Json)
-            setBody(RegisterRequest("a@b.cc", "123", "X"))
+            setBody(body)
         }
-        assertEquals(HttpStatusCode.BadRequest, r.status)
+        assertEquals(HttpStatusCode.BadRequest, register(RegisterRequest("a@b.cc", "123", "X")).status)
+        assertEquals(HttpStatusCode.BadRequest, register(RegisterRequest("a@b.cc", "secret123", "   ")).status)
+        assertEquals(HttpStatusCode.BadRequest, register(RegisterRequest("not-an-email", "secret123", "X")).status)
+        // Задовге ім'я раніше доходило до БД і давало 500.
+        val longName = register(RegisterRequest("a@b.cc", "secret123", "я".repeat(200)))
+        assertEquals(HttpStatusCode.BadRequest, longName.status)
+        assertTrue(longName.bodyAsText().contains("Ім'я задовге"))
+
+        val emptyLogin = client.post("/api/auth/login") {
+            contentType(ContentType.Application.Json)
+            setBody(LoginRequest(" ", ""))
+        }
+        assertEquals(HttpStatusCode.BadRequest, emptyLogin.status)
+        val unknown = client.post("/api/auth/login") {
+            contentType(ContentType.Application.Json)
+            setBody(LoginRequest("nobody@kpi.ua", "secret123"))
+        }
+        assertEquals(HttpStatusCode.Unauthorized, unknown.status)
+        val badJson = client.post("/api/auth/register") {
+            contentType(ContentType.Application.Json)
+            setBody("{not json")
+        }
+        assertEquals(HttpStatusCode.BadRequest, badJson.status)
     }
 
     @Test
@@ -176,5 +199,17 @@ class ServerApiTest {
             setBody(SyncRequest(listOf(ResultDto("x", null, "LESSON", 9, 8, 0, 0, 0))))
         }
         assertEquals(HttpStatusCode.BadRequest, r.status)
+        for (bad in listOf(
+            ResultDto("x", null, "LESSON", 1, 8, -10, 0, 0),
+            ResultDto("x", null, "UNKNOWN", 1, 8, 10, 0, 0),
+            ResultDto("x".repeat(100), null, "LESSON", 1, 8, 10, 0, 0),
+        )) {
+            val resp = client.post("/api/progress/sync") {
+                bearerAuth(auth.token)
+                contentType(ContentType.Application.Json)
+                setBody(SyncRequest(listOf(bad)))
+            }
+            assertEquals(HttpStatusCode.BadRequest, resp.status)
+        }
     }
 }

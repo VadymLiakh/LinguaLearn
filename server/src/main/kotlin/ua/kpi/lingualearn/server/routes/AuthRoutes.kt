@@ -17,25 +17,26 @@ import ua.kpi.lingualearn.server.repository.UserRepository
 import ua.kpi.lingualearn.server.security.JwtService
 import ua.kpi.lingualearn.server.security.PasswordHasher
 import ua.kpi.lingualearn.shared.AuthResponse
+import ua.kpi.lingualearn.shared.AuthRules
 import ua.kpi.lingualearn.shared.LoginRequest
 import ua.kpi.lingualearn.shared.RegisterRequest
-
-private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
 fun Route.authRoutes(users: UserRepository, jwt: JwtService) {
     route("/api/auth") {
         post("/register") {
             val req = call.receive<RegisterRequest>()
+            AuthRules.validate(req.displayName, req.email, req.password)?.let { throw ApiException(HttpStatusCode.BadRequest, it) }
             val email = req.email.trim().lowercase()
-            if (!EMAIL_REGEX.matches(email)) throw ApiException(HttpStatusCode.BadRequest, "Некоректний email")
-            if (req.password.length < 6) throw ApiException(HttpStatusCode.BadRequest, "Пароль має містити щонайменше 6 символів")
-            if (req.displayName.isBlank()) throw ApiException(HttpStatusCode.BadRequest, "Вкажіть ім'я")
-            if (users.findByEmail(email) != null) throw ApiException(HttpStatusCode.Conflict, "Користувач з таким email вже існує")
-            val user = users.create(email, PasswordHasher.hash(req.password), req.displayName.trim())
+            val taken = ApiException(HttpStatusCode.Conflict, "Користувач з таким email вже існує")
+            if (users.findByEmail(email) != null) throw taken
+            // Два одночасні запити з тим самим email: другий упреться в унікальний індекс.
+            val user = runCatching { users.create(email, PasswordHasher.hash(req.password), req.displayName.trim()) }
+                .getOrElse { if (users.findByEmail(email) != null) throw taken else throw it }
             call.respond(HttpStatusCode.Created, AuthResponse(jwt.issue(user.id), user))
         }
         post("/login") {
             val req = call.receive<LoginRequest>()
+            if (req.email.isBlank() || req.password.isEmpty()) throw ApiException(HttpStatusCode.BadRequest, "Вкажіть email і пароль")
             val record = users.findByEmail(req.email.trim().lowercase())
             if (record == null || !PasswordHasher.verify(req.password, record.passwordHash)) {
                 throw ApiException(HttpStatusCode.Unauthorized, "Невірний email або пароль")

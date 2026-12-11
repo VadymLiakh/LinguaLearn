@@ -34,9 +34,20 @@ import ua.kpi.lingualearn.shared.ErrorResponse
 
 fun main() {
     val config = AppConfig.fromEnv()
-    embeddedServer(Netty, port = config.port, host = "0.0.0.0") {
-        module(config)
-    }.start(wait = true)
+    try {
+        embeddedServer(Netty, port = config.port, host = "0.0.0.0") {
+            module(config)
+        }.start(wait = true)
+    } catch (e: Exception) {
+        // Найчастіша причина: сервер уже запущено в іншому вікні (файл БД або порт зайняті).
+        val busy = generateSequence<Throwable>(e) { it.cause }.any {
+            it.message.orEmpty().let { m -> "already in use" in m || "locked" in m || "Address already in use" in m }
+        }
+        if (!busy) throw e
+        System.err.println("\nСервер LinguaLearn уже запущено (зайнятий порт ${config.port} або файл бази даних).")
+        System.err.println("Закрийте попереднє вікно сервера і запустіть run-server.bat ще раз.\n")
+        kotlin.system.exitProcess(1)
+    }
 }
 
 /** Помилка бізнес-логіки, яка перетворюється у відповідь з потрібним HTTP-статусом. */
@@ -95,6 +106,6 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
         get("/health") { call.respond(mapOf("status" to "ok")) }
         authRoutes(users, jwt)
         contentRoutes(content)
-        progressRoutes(progress, users)
+        progressRoutes(progress)
     }
 }

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -121,5 +122,9 @@ class SettingsStore(private val context: Context) {
             if (!u.endsWith("/")) u += "/"
             return u
         }
+
+        /** Чи схожий рядок на адресу сервера (http(s)://хост[:порт]/). */
+        fun isValidUrl(url: String): Boolean = url.isNotBlank() &&
+            normalizeUrl(url).toHttpUrlOrNull()?.host?.isNotBlank() == true
     }
 }

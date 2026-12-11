@@ -59,23 +59,13 @@ import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.prefs.UserSettings
 import ua.kpi.lingualearn.data.repository.AuthRepository
 import ua.kpi.lingualearn.data.repository.ProgressRepository
+import ua.kpi.lingualearn.shared.AuthRules
 import ua.kpi.lingualearn.ui.components.GradientCard
 import ua.kpi.lingualearn.ui.components.ReminderSettings
 import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.theme.Gradients
 
 data class AuthUiState(val loading: Boolean = false, val error: String? = null, val info: String? = null)
-
-/** Валідація полів форми на клієнті (до звернення до сервера). */
-object AuthValidator {
-    private val email = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
-    fun validate(name: String?, mail: String, password: String): String? = when {
-        name != null && name.isBlank() -> "Вкажіть ім'я"
-        !email.matches(mail.trim()) -> "Некоректний email"
-        password.length < 6 -> "Пароль має містити щонайменше 6 символів"
-        else -> null
-    }
-}
 
 class ProfileViewModel(
     private val auth: AuthRepository,
@@ -87,7 +77,7 @@ class ProfileViewModel(
     val ui = MutableStateFlow(AuthUiState())
 
     fun submit(register: Boolean, name: String, email: String, password: String) = viewModelScope.launch {
-        AuthValidator.validate(if (register) name else null, email, password)?.let {
+        AuthRules.validate(if (register) name else null, email, password)?.let {
             ui.value = AuthUiState(error = it); return@launch
         }
         ui.value = AuthUiState(loading = true)
@@ -102,6 +92,10 @@ class ProfileViewModel(
     fun logout() = viewModelScope.launch { auth.logout(); ui.value = AuthUiState(info = "Ви вийшли з акаунта") }
 
     fun saveServer(url: String) = viewModelScope.launch {
+        if (!SettingsStore.isValidUrl(url)) {
+            ui.value = AuthUiState(error = "Некоректна адреса сервера. Приклад: http://10.0.2.2:8080/")
+            return@launch
+        }
         settings.setServerUrl(url)
         ui.value = AuthUiState(loading = true)
         ui.value = auth.checkServer().fold(
