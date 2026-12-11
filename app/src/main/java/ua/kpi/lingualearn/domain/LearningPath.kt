@@ -40,9 +40,23 @@ object LearningPath {
 
     const val PASS_PERCENT = 80
 
-    /** Скільки завдань на кожен розділ у заліку екстерном. */
-    const val CHECKPOINT_WORDS_PER_UNIT = 2
-    const val CHECKPOINT_GAPS_PER_UNIT = 2
+    /** Скільки завдань на кожен розділ у заліку екстерном (3 + 3, щоб одна помилка не провалювала залік). */
+    const val CHECKPOINT_WORDS_PER_UNIT = 3
+    const val CHECKPOINT_GAPS_PER_UNIT = 3
+
+    /** «з розділу 1», «з розділів 1–4» (якщо поспіль) або «з розділів 2, 5». */
+    fun unitsLabel(numbers: List<Int>): String = when {
+        numbers.size == 1 -> "з розділу ${numbers[0]}"
+        numbers.last() - numbers.first() == numbers.size - 1 -> "з розділів ${numbers.first()}–${numbers.last()}"
+        else -> "з розділів ${numbers.joinToString()}"
+    }
+
+    /** «1 завдання», «3 завдання», «5 завдань», «21 завдання». */
+    fun tasksLabel(n: Int): String {
+        val mod100 = n % 100
+        val word = if (n % 10 in 1..4 && mod100 !in 11..14) "завдання" else "завдань"
+        return "$n $word"
+    }
 
     fun build(
         lessons: List<LessonEntity>,

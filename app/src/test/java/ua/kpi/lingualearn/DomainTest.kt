@@ -172,6 +172,12 @@ class DomainTest {
     fun examCoversUnitsBeforeTargetAndCreditsThem() {
         val units = LearningPath.build(lessons(), topics(), mapOf(10L to 90), mapOf(100L to 85), 0)
         assertEquals(listOf(2, 3), LearningPath.unitsToTest(units, 4).map { it.number })
+        assertEquals("з розділу 1", LearningPath.unitsLabel(listOf(1)))
+        assertEquals("з розділів 1–3", LearningPath.unitsLabel(listOf(1, 2, 3)))
+        assertEquals("з розділів 2, 5", LearningPath.unitsLabel(listOf(2, 5)))
+        assertEquals("6 завдань", LearningPath.tasksLabel(6))
+        assertEquals("12 завдань", LearningPath.tasksLabel(12))
+        assertEquals("24 завдання", LearningPath.tasksLabel(24))
         val afterExam = LearningPath.build(lessons(), topics(), mapOf(10L to 90), mapOf(100L to 85), skippedUnits = 3)
         assertTrue(afterExam[1].skipped && afterExam[2].skipped)
         assertEquals(PathUnit.Status.CURRENT, afterExam[3].status)

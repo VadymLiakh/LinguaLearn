@@ -133,8 +133,9 @@ fun LessonsScreen(onOpenLesson: (Long) -> Unit, onOpenGrammar: (Long) -> Unit, o
             title = { Text("Скласти екстерном") },
             text = {
                 Text(
-                    "Щоб відкрити розділ ${target.number} «${target.title}», складіть залік з розділів " +
-                        "${toTest.joinToString { it.number.toString() }}: $tasks завдань на слова і граматику. " +
+                    "Щоб відкрити розділ ${target.number} «${target.title}», складіть залік " +
+                        LearningPath.unitsLabel(toTest.map { it.number }) +
+                        ": ${LearningPath.tasksLabel(tasks)} на слова і граматику. " +
                         "Потрібно щонайменше ${LearningPath.PASS_PERCENT}% правильних відповідей.",
                 )
             },

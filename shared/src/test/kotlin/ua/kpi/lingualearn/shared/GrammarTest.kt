@@ -66,7 +66,7 @@ class GrammarTest {
         // Ідентифікатори тем не перетинаються з уроками.
         assertTrue(topics.none { t -> SeedData.lessons.any { it.id == t.id } })
         topics.forEach { t ->
-            assertTrue(t.rule.isNotBlank() && t.examples.isNotEmpty() && t.sentences.size >= 3)
+            assertTrue(t.rule.isNotBlank() && t.examples.isNotEmpty() && t.sentences.size >= 3 && t.gaps.size >= 3)
             t.gaps.forEach { g ->
                 assertTrue(g.sentence.contains(SentenceBuilder.GAP), g.sentence)
                 assertEquals(g.options.size, g.options.toSet().size)
