@@ -18,14 +18,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -237,10 +235,10 @@ private fun PlacementResult(state: PlacementState, onDone: () -> Unit) {
         }
         Text(
             when (level) {
-                CefrLevel.A1 -> "Початковий рівень. Почніть з уроків A1 і перших граматичних тем: базові слова, «to be», порядок слів."
-                CefrLevel.A2 -> "Ви впевнено знаєте основи. Рекомендуємо уроки A2 і граматику минулого часу."
-                CefrLevel.B1 -> "Середній рівень. Переходьте до уроків B1 і складніших граматичних тем."
-                CefrLevel.B2 -> "Вищий за середній! Усі уроки курсу для вас: використовуйте їх для повторення і розширення словника."
+                CefrLevel.A1 -> "Початковий рівень. Почніть з першого розділу: базові слова і перші граматичні теми."
+                CefrLevel.A2 -> "Ви впевнено знаєте основи, тож можна починати з розділів A2."
+                CefrLevel.B1 -> "Середній рівень: можна починати з розділів B1."
+                CefrLevel.B2 -> "Вищий за середній! Розділи B1 допоможуть повторити граматику і розширити словник."
             },
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge,

@@ -35,7 +35,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ua.kpi.lingualearn.ui.screens.exercise.ExerciseScreen
-import ua.kpi.lingualearn.ui.screens.grammar.GrammarScreen
 import ua.kpi.lingualearn.ui.screens.grammar.GrammarTopicScreen
 import ua.kpi.lingualearn.ui.screens.home.HomeScreen
 import ua.kpi.lingualearn.ui.screens.lesson.LessonDetailScreen
@@ -60,7 +59,6 @@ object Routes {
     const val PLACEMENT = "placement"
     const val LESSON = "lesson/{lessonId}"
     const val EXERCISE = "exercise/{mode}/{id}"
-    const val GRAMMAR = "grammar"
     const val GRAMMAR_TOPIC = "grammar/{topicId}"
 
     fun lesson(id: Long) = "lesson/$id"
@@ -157,12 +155,6 @@ fun LinguaRoot(navController: NavHostController = rememberNavController()) {
             }
             composable(Routes.PROFILE) {
                 ProfileScreen(onBack = { navController.popBackStack() })
-            }
-            composable(Routes.GRAMMAR) {
-                GrammarScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenTopic = { navController.navigate(Routes.grammarTopic(it)) },
-                )
             }
             composable(
                 Routes.GRAMMAR_TOPIC,

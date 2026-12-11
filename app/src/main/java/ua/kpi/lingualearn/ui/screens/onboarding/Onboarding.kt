@@ -38,7 +38,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -156,7 +155,7 @@ fun OnboardingScreen(onFinished: (takePlacement: Boolean) -> Unit) {
                 Text("Пройти тест рівня")
             }
             OutlinedButton(onClick = { vm.finish { onFinished(false) } }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Text("Почати з першого уроку")
+                Text("Почати з першого розділу")
             }
         }
     }
@@ -192,7 +191,7 @@ private fun WelcomeStep() {
         style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(8.dp))
-    Feature(Icons.Filled.School, "Слова за темами", "Уроки від A1 до B1, картки і 7 типів вправ")
+    Feature(Icons.Filled.School, "Розділи від A1 до B1", "У кожному слова теми і граматика, 7 типів вправ")
     Feature(Icons.AutoMirrored.Filled.MenuBook, "Граматика і речення", "Правила з прикладами, вибір форми, побудова речень")
     Feature(Icons.Filled.Hearing, "Вимова і аудіювання", "Озвучення слів і перевірка вашої вимови")
     Feature(Icons.Filled.Translate, "Перекладач і словник", "Зберігайте нові слова та повторюйте їх вчасно")
@@ -270,6 +269,6 @@ private fun LevelStep() {
     Text("Визначимо ваш рівень?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
     Text("Адаптивний тест (5–10 хвилин) перевірить граматику, лексику, розуміння речень і читання та визначить рівень від A1 до B2. Що впевненіше відповідаєте, то складніші питання.",
         style = MaterialTheme.typography.bodyLarge)
-    Text("Якщо ви тільки починаєте вивчати мову, сміливо переходьте одразу до першого уроку.",
+    Text("Якщо ви тільки починаєте вивчати мову, сміливо переходьте одразу до першого розділу.",
         style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

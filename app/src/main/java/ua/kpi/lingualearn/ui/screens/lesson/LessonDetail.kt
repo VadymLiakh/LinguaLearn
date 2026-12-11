@@ -90,7 +90,7 @@ fun LessonDetailScreen(onBack: () -> Unit, onStart: (Long) -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(state.lesson?.let { "Урок ${it.orderIndex}. ${it.title}" } ?: "Урок") },
+            title = { Text(state.lesson?.let { "Розділ ${it.orderIndex}. ${it.title}" } ?: "Слова") },
             navigationIcon = {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад") }
             },

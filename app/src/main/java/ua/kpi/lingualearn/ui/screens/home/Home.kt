@@ -17,32 +17,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Quiz
-import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -50,9 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -68,7 +54,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ua.kpi.lingualearn.data.local.CourseEntity
-import ua.kpi.lingualearn.data.local.LessonEntity
 import ua.kpi.lingualearn.data.prefs.SettingsStore
 import ua.kpi.lingualearn.data.repository.CourseRepository
 import ua.kpi.lingualearn.data.repository.DataSource
@@ -79,7 +64,6 @@ import ua.kpi.lingualearn.domain.PathStep
 import ua.kpi.lingualearn.domain.PathUnit
 import ua.kpi.lingualearn.ui.components.GradientCard
 import ua.kpi.lingualearn.ui.components.IconBubble
-import ua.kpi.lingualearn.ui.components.LevelBadge
 import ua.kpi.lingualearn.ui.components.ProgressRing
 import ua.kpi.lingualearn.ui.components.SoftCard
 import ua.kpi.lingualearn.ui.components.StatCard
@@ -90,7 +74,6 @@ import ua.kpi.lingualearn.ui.theme.Amber
 import ua.kpi.lingualearn.ui.theme.Coral
 import ua.kpi.lingualearn.ui.theme.Gradients
 import ua.kpi.lingualearn.ui.theme.Pink
-import ua.kpi.lingualearn.ui.theme.Sky
 import ua.kpi.lingualearn.ui.theme.Teal
 import ua.kpi.lingualearn.ui.theme.Violet
 

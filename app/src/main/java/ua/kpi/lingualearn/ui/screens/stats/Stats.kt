@@ -24,10 +24,6 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.filled.TaskAlt
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,7 +72,6 @@ import ua.kpi.lingualearn.ui.components.StatCard
 import ua.kpi.lingualearn.ui.components.appViewModel
 import ua.kpi.lingualearn.ui.theme.Amber
 import ua.kpi.lingualearn.ui.theme.Gradients
-import ua.kpi.lingualearn.ui.theme.Indigo
 import ua.kpi.lingualearn.ui.theme.Success
 import ua.kpi.lingualearn.ui.theme.Teal
 import ua.kpi.lingualearn.ui.theme.Violet
@@ -153,7 +148,7 @@ fun StatsScreen(onProfile: () -> Unit) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("Всього досвіду", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge)
                         Text("${s.totalXp} XP", color = Color.White, style = MaterialTheme.typography.headlineLarge)
-                        Text("🔥 ${s.currentStreak} поспіль · рекорд ${s.bestStreak}", color = Color.White,
+                        Text("🔥 ${s.currentStreak} дн. поспіль · рекорд ${s.bestStreak}", color = Color.White,
                             style = MaterialTheme.typography.bodyMedium)
                     }
                     ProgressRing(s.accuracy.toFloat(), size = 92.dp, stroke = 10.dp, color = Color.White,
