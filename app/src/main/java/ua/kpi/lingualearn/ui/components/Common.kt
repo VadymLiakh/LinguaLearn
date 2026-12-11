@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
@@ -194,12 +195,18 @@ fun SoftCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, conte
 @Composable
 fun StatCard(title: String, value: String, icon: ImageVector, tint: Color, modifier: Modifier = Modifier) {
     SoftCard(modifier = modifier) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBubble(tint, size = 42.dp, icon = icon)
-            Spacer(Modifier.size(12.dp))
-            Column {
-                Text(value, style = MaterialTheme.typography.titleLarge)
-                Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // На вузькій картці (малий екран або великий шрифт) іконку ховаємо, щоб підпис не розривався посеред слова.
+        BoxWithConstraints {
+            val showIcon = maxWidth >= 170.dp
+            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (showIcon) {
+                    IconBubble(tint, size = 42.dp, icon = icon)
+                    Spacer(Modifier.size(12.dp))
+                }
+                Column {
+                    Text(value, style = MaterialTheme.typography.titleLarge)
+                    Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }

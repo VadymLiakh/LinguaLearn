@@ -20,6 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ua.kpi.lingualearn.ui.components.appContainer
 import ua.kpi.lingualearn.ui.screens.onboarding.OnboardingScreen
@@ -116,7 +119,7 @@ fun LinguaRoot(navController: NavHostController = rememberNavController()) {
                                 }
                             },
                             icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { Text(item.label, maxLines = 1) },
+                            label = { Text(item.label, maxLines = 1, softWrap = false, fontSize = navLabelSize()) },
                         )
                     }
                 }
@@ -186,4 +189,11 @@ fun LinguaRoot(navController: NavHostController = rememberNavController()) {
             }
         }
     }
+}
+
+/** Підписи нижнього меню ростуть разом із системним шрифтом лише до 1.15×, інакше вони обрізаються. */
+@Composable
+private fun navLabelSize(): TextUnit {
+    val scale = LocalDensity.current.fontScale
+    return (11f * minOf(scale, 1.15f) / scale).sp
 }

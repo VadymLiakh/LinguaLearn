@@ -413,7 +413,7 @@ private fun FeedbackPanel(fb: Feedback, isLast: Boolean, onNext: () -> Unit) {
             fb.note?.let { Text(it, color = Color(0xFF555555)) }
             Button(
                 onClick = onNext,
-                colors = ButtonDefaults.buttonColors(containerColor = main),
+                colors = ButtonDefaults.buttonColors(containerColor = main, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text(if (isLast) "Завершити" else "Далі", style = MaterialTheme.typography.titleMedium) }
         }

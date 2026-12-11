@@ -33,6 +33,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -169,7 +172,9 @@ fun HomeScreen(
             }
         }
 
-        // Вибір мови курсу: три «таблетки» однакової ширини
+        // Вибір мови курсу: три «таблетки» однакової ширини.
+        // Якщо назва не вміщається (вузький екран, великий шрифт), прапор переходить над назву.
+        var compactCourses by remember { mutableStateOf(false) }
         Row(
             Modifier.fillMaxWidth().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -183,13 +188,23 @@ fun HomeScreen(
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        "${flagOf(c.code)} ${c.title}",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    if (compactCourses) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(flagOf(c.code), style = MaterialTheme.typography.titleMedium)
+                            Text(c.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelMedium, color = color)
+                        }
+                    } else {
+                        Text(
+                            "${flagOf(c.code)} ${c.title}",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = color,
+                            onTextLayout = { if (it.hasVisualOverflow) compactCourses = true },
+                        )
+                    }
                 }
             }
         }
