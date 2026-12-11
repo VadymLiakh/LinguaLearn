@@ -139,7 +139,7 @@ object PlacementBank {
     private val es: Map<CefrLevel, List<Q>> = mapOf(
         CefrLevel.A1 to listOf(
             gap("Yo ___ estudiante.", "soy", "es", "eres", "estoy"),
-            gap("Nosotros ___ en Kyiv.", "vivimos", "vivo", "viven", "vivís"),
+            gap("Nosotros ___ en Kiev.", "vivimos", "vivo", "viven", "vivís"),
             gap("Me ___ el chocolate.", "gusta", "gusto", "gustan", "gustas"),
             word("Tengo sed. Quiero ___ agua.", "beber", "comer", "leer", "dormir"),
             word("Por la noche digo: Buenas ___.", "noches", "días", "mañanas", "semanas"),

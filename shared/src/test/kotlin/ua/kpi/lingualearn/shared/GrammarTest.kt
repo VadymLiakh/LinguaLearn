@@ -44,6 +44,12 @@ class GrammarTest {
     fun `grammar seed is consistent`() {
         val topics = GrammarSeed.topics
         assertEquals(36, topics.size)
+        // Зайві плитки не повторюють слів речення, а варіанти пропуску не дублюються.
+        topics.flatMap { it.sentences }.forEach { s ->
+            val words = SentenceBuilder.tokenize(s.text).map { it.lowercase() }
+            assertTrue(s.distractors.none { it.lowercase() in words }, s.text)
+        }
+        topics.flatMap { it.gaps }.forEach { g -> assertEquals(g.options.size, g.options.toSet().size, g.sentence) }
         // Кожен розділ курсу: урок слів + граматична тема; порядок у курсі — від A1 до B1.
         SeedData.courses.forEach { c ->
             val lessons = SeedData.lessonsFor(c.code).sortedBy { it.orderIndex }

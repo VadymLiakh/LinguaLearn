@@ -121,9 +121,9 @@ I am reading. She is cooking. They are playing.
                 ex("What are you doing?", "Що ти робиш?"),
             ),
             listOf(
-                s("She is cooking dinner now.", "Вона зараз готує вечерю.", listOf("cooks"), listOf("Now she is cooking dinner.")),
-                s("We are waiting for the bus.", "Ми чекаємо на автобус.", listOf("wait")),
-                s("It is raining at the moment.", "Зараз іде дощ.", listOf("rains"), listOf("At the moment it is raining.")),
+                s("She is cooking dinner now.", "Вона зараз готує вечерю.", listOf("cook"), listOf("Now she is cooking dinner.")),
+                s("We are waiting for the bus.", "Ми чекаємо на автобус.", listOf("waits")),
+                s("It is raining at the moment.", "Зараз іде дощ.", listOf("rain"), listOf("At the moment it is raining.")),
                 s("Are you listening to me?", "Ти мене слухаєш?", listOf("Do")),
             ),
             listOf(
@@ -174,7 +174,7 @@ I am reading. She is cooking. They are playing.
             listOf(
                 s("We have lived here for five years.", "Ми живемо тут уже п'ять років.", listOf("has")),
                 s("He has just finished his work.", "Він щойно закінчив роботу.", listOf("have")),
-                s("I have never seen this film.", "Я ніколи не бачив цього фільму.", listOf("saw")),
+                s("I have never seen this film.", "Я ніколи не бачив цього фільму.", listOf("sees")),
                 s("Have you found your keys yet?", "Ти вже знайшов свої ключі?", listOf("Did")),
             ),
             listOf(
@@ -222,7 +222,7 @@ I → my, you → your, he → his, she → her, it → its, we → our, they �
             ),
             listOf(
                 s("Our house is near the park.", "Наш будинок біля парку.", listOf("We")),
-                s("He lives with his parents.", "Він живе зі своїми батьками.", listOf("her")),
+                s("He lives with his parents.", "Він живе зі своїми батьками.", listOf("him")),
                 s("What is your name?", "Як тебе звати?", listOf("you")),
                 s("Their kitchen is very big.", "Їхня кухня дуже велика.", listOf("They")),
             ),
@@ -248,7 +248,7 @@ I → my, you → your, he → his, she → her, it → its, we → our, they �
             ),
             listOf(
                 s("My sister is older than me.", "Моя сестра старша за мене.", listOf("more")),
-                s("This is the best restaurant in town.", "Це найкращий ресторан у місті.", listOf("good")),
+                s("This is the best restaurant in town.", "Це найкращий ресторан у місті.", listOf("most")),
                 s("The train is faster than the bus.", "Потяг швидший за автобус.", listOf("fast")),
                 s("English is easier than German.", "Англійська легша за німецьку.", listOf("more")),
             ),
@@ -271,8 +271,8 @@ I → my, you → your, he → his, she → her, it → its, we → our, they �
                 ex("I think it will be sunny.", "Думаю, буде сонячно."),
             ),
             listOf(
-                s("I am going to study tonight.", "Сьогодні ввечері я збираюся вчитися.", listOf("will")),
-                s("She will help you.", "Вона тобі допоможе.", listOf("helps")),
+                s("I am going to study tonight.", "Сьогодні ввечері я збираюся вчитися.", listOf("studies")),
+                s("She will help you.", "Вона тобі допоможе.", listOf("helping")),
                 s("They are going to travel to Spain.", "Вони збираються поїхати до Іспанії.", listOf("is")),
                 s("Will you open the window?", "Ти відчиниш вікно?", listOf("Are")),
             ),
@@ -296,10 +296,10 @@ I → my, you → your, he → his, she → her, it → its, we → our, they �
                 ex("You should drink more water.", "Тобі варто пити більше води."),
             ),
             listOf(
-                s("You should go to bed early.", "Тобі варто лягати спати рано.", listOf("must")),
+                s("You should go to bed early.", "Тобі варто лягати спати рано.", listOf("going")),
                 s("We have to wear a uniform.", "Ми мусимо носити форму.", listOf("has")),
-                s("You mustn't smoke here.", "Тут не можна курити.", listOf("don't")),
-                s("He doesn't have to come tomorrow.", "Йому не обов'язково приходити завтра.", listOf("mustn't")),
+                s("You mustn't smoke here.", "Тут не можна курити.", listOf("not")),
+                s("He doesn't have to come tomorrow.", "Йому не обов'язково приходити завтра.", listOf("don't")),
             ),
             listOf(
                 g("You look tired. You ___ rest.", "Ти виглядаєш утомленим. Тобі варто відпочити.", "should", "have", "mustn't"),
@@ -429,10 +429,10 @@ Ich lerne heute Deutsch. → Heute lerne ich Deutsch.
                 ex("Wir wollen ins Kino gehen.", "Ми хочемо піти в кіно."),
             ),
             listOf(
-                s("Er kann sehr gut kochen.", "Він дуже добре вміє готувати.", listOf("kocht")),
+                s("Er kann sehr gut kochen.", "Він дуже добре вміє готувати.", listOf("kochst")),
                 s("Ich muss morgen früh aufstehen.", "Завтра я мушу рано вставати.", listOf("stehe"),
                     listOf("Morgen muss ich früh aufstehen.")),
-                s("Willst du Tee trinken?", "Хочеш випити чаю?", listOf("trinkst")),
+                s("Willst du Tee trinken?", "Хочеш випити чаю?", listOf("trinkt")),
                 s("Wir können hier parken.", "Ми можемо тут паркуватися.", listOf("könnt"), listOf("Hier können wir parken.")),
             ),
             listOf(
@@ -480,8 +480,8 @@ Partizip II правильних дієслів: ge- + основа + -t (machen
                 ex("Sie sagt, dass sie morgen kommt.", "Вона каже, що прийде завтра."),
             ),
             listOf(
-                s("Ich komme nicht, weil ich arbeiten muss.", "Я не прийду, бо мушу працювати.", listOf("denn")),
-                s("Er sagt, dass er keine Zeit hat.", "Він каже, що не має часу.", listOf("hatte")),
+                s("Ich komme nicht, weil ich arbeiten muss.", "Я не прийду, бо мушу працювати.", listOf("dass")),
+                s("Er sagt, dass er keine Zeit hat.", "Він каже, що не має часу.", listOf("haben")),
                 s("Ich hoffe, dass du kommst.", "Я сподіваюся, що ти прийдеш.", listOf("kommt")),
                 s("Wir lernen viel, weil die Prüfung schwer ist.", "Ми багато вчимося, бо іспит складний.", listOf("sind")),
             ),
@@ -634,10 +634,10 @@ Nicht зазвичай стоїть у кінці речення або пере
             ),
             listOf(
                 s("Ich hätte gern ein Wasser.", "Я б хотів води.", listOf("habe")),
-                s("Könntest du mir helfen?", "Ти не міг би мені допомогти?", listOf("kannst")),
+                s("Könntest du mir helfen?", "Ти не міг би мені допомогти?", listOf("könnt")),
                 s("Wenn ich reich wäre, würde ich reisen.", "Якби я був багатим, я б подорожував.", listOf("bin"),
                     listOf("Ich würde reisen, wenn ich reich wäre.")),
-                s("Er würde gern Arzt werden.", "Він хотів би стати лікарем.", listOf("wird")),
+                s("Er würde gern Arzt werden.", "Він хотів би стати лікарем.", listOf("würdest")),
             ),
             listOf(
                 g("Ich ___ gern einen Tee.", "Я б випив чаю.", "hätte", "habe", "wäre"),
@@ -687,13 +687,13 @@ Nicht зазвичай стоїть у кінці речення або пере
                 ex("¿Estudias inglés?", "Ти вивчаєш англійську?"),
             ),
             listOf(
-                s("Mi madre trabaja en un hospital.", "Моя мати працює в лікарні.", listOf("trabajo")),
-                s("Nosotros estudiamos en la biblioteca.", "Ми навчаємося в бібліотеці.", listOf("estudian")),
+                s("Mi madre trabaja en un hospital.", "Моя мати працює в лікарні.", listOf("trabajar")),
+                s("Nosotros estudiamos en la biblioteca.", "Ми навчаємося в бібліотеці.", listOf("estudiar")),
                 s("¿Hablas inglés?", "Ти розмовляєш англійською?", listOf("Hablo")),
-                s("Ellos compran pan.", "Вони купують хліб.", listOf("compra")),
+                s("Ellos compran pan.", "Вони купують хліб.", listOf("comprar")),
             ),
             listOf(
-                g("Yo ___ en Kyiv.", "Я працюю в Києві.", "trabajo", "trabaja", "trabajas"),
+                g("Yo ___ en Kiev.", "Я працюю в Києві.", "trabajo", "trabaja", "trabajas"),
                 g("Tú ___ muy bien.", "Ти дуже добре співаєш.", "cantas", "canto", "cantan"),
                 g("Ella ___ té.", "Вона купує чай.", "compra", "compro", "compramos"),
                 g("Nosotros ___ español.", "Ми розмовляємо іспанською.", "hablamos", "hablan", "habla"),
@@ -736,9 +736,9 @@ Voy a estudiar. — Я збираюся вчитися. ¿Vas a venir? — Ти 
                 ex("¿Qué vas a hacer?", "Що ти збираєшся робити?"),
             ),
             listOf(
-                s("Voy a comprar pan.", "Я збираюся купити хліб.", listOf("Va")),
+                s("Voy a comprar pan.", "Я збираюся купити хліб.", listOf("Ir")),
                 s("Ellos van a viajar a México.", "Вони збираються поїхати до Мексики.", listOf("vamos")),
-                s("¿Vas a venir mañana?", "Ти прийдеш завтра?", listOf("Voy")),
+                s("¿Vas a venir mañana?", "Ти прийдеш завтра?", listOf("Ir")),
                 s("Nosotros vamos a cocinar la cena.", "Ми збираємося приготувати вечерю.", listOf("van")),
             ),
             listOf(
@@ -763,7 +763,7 @@ Voy a estudiar. — Я збираюся вчитися. ¿Vas a venir? — Ти 
                 s("Me gusta mucho el chocolate.", "Мені дуже подобається шоколад.", listOf("gustan")),
                 s("Nos gustan las películas.", "Нам подобаються фільми.", listOf("gusta")),
                 s("¿Te gusta bailar?", "Тобі подобається танцювати?", listOf("gustan")),
-                s("No me gusta el café.", "Мені не подобається кава.", listOf("te")),
+                s("No me gusta el café.", "Мені не подобається кава.", listOf("gustan")),
             ),
             listOf(
                 g("Me ___ los libros.", "Мені подобаються книжки.", "gustan", "gusta", "gusto"),
@@ -785,10 +785,10 @@ Voy a estudiar. — Я збираюся вчитися. ¿Vas a venir? — Ти 
                 ex("Todavía no hemos comido.", "Ми ще не їли."),
             ),
             listOf(
-                s("Esta semana he leído un libro.", "Цього тижня я прочитав книжку.", listOf("leí"),
+                s("Esta semana he leído un libro.", "Цього тижня я прочитав книжку.", listOf("leer"),
                     listOf("He leído un libro esta semana.")),
-                s("¿Has visto esta película?", "Ти бачив цей фільм?", listOf("ha")),
-                s("Nunca hemos estado en México.", "Ми ніколи не були в Мексиці.", listOf("han")),
+                s("¿Has visto esta película?", "Ти бачив цей фільм?", listOf("vista")),
+                s("Nunca hemos estado en México.", "Ми ніколи не були в Мексиці.", listOf("habemos")),
                 s("Mis padres han vuelto a casa.", "Мої батьки повернулися додому.", listOf("volvido")),
             ),
             listOf(
@@ -811,9 +811,9 @@ Voy a estudiar. — Я збираюся вчитися. ¿Vas a venir? — Ти 
             ),
             listOf(
                 s("Vivimos en una casa grande.", "Ми живемо у великому будинку.", listOf("vivemos")),
-                s("Ella escribe una carta.", "Вона пише листа.", listOf("escribo")),
-                s("¿Bebes café por la mañana?", "Ти п'єш каву вранці?", listOf("bebe")),
-                s("Ellos comen en la cocina.", "Вони їдять на кухні.", listOf("comemos")),
+                s("Ella escribe una carta.", "Вона пише листа.", listOf("escribir")),
+                s("¿Bebes café por la mañana?", "Ти п'єш каву вранці?", listOf("beber")),
+                s("Ellos comen en la cocina.", "Вони їдять на кухні.", listOf("comer")),
             ),
             listOf(
                 g("Yo ___ en Kiev.", "Я живу в Києві.", "vivo", "vive", "vives"),
@@ -835,9 +835,9 @@ Hay — незмінна форма, що означає «є, знаходит�
                 ex("Hay una mesa en la cocina.", "На кухні є стіл."),
             ),
             listOf(
-                s("Mi hermana tiene un perro.", "У моєї сестри є собака.", listOf("tengo")),
+                s("Mi hermana tiene un perro.", "У моєї сестри є собака.", listOf("tener")),
                 s("Hay tres sillas en la habitación.", "У кімнаті три стільці.", listOf("están")),
-                s("Tenemos que estudiar hoy.", "Сьогодні ми мусимо вчитися.", listOf("tienen"),
+                s("Tenemos que estudiar hoy.", "Сьогодні ми мусимо вчитися.", listOf("tener"),
                     listOf("Hoy tenemos que estudiar.")),
                 s("¿Hay un banco cerca de aquí?", "Тут поблизу є банк?", listOf("está")),
             ),
@@ -888,7 +888,7 @@ me levanto, te levantas, se levanta, nos levantamos, os levantáis, se levantan.
             ),
             listOf(
                 s("Me ducho por la mañana.", "Я приймаю душ уранці.", listOf("se")),
-                s("Mi hermano se llama Pablo.", "Мого брата звати Пабло.", listOf("te")),
+                s("Mi hermano se llama Pablo.", "Мого брата звати Пабло.", listOf("llamo")),
                 s("¿A qué hora te acuestas?", "О котрій ти лягаєш спати?", listOf("me")),
                 s("Nos levantamos muy temprano.", "Ми встаємо дуже рано.", listOf("se")),
             ),
@@ -913,11 +913,11 @@ Imperfecto — тло, indefinido — подія на цьому тлі: Llovía
                 ex("La casa era grande y tenía jardín.", "Будинок був великий і мав сад."),
             ),
             listOf(
-                s("De niño jugaba en el bosque.", "У дитинстві я грався в лісі.", listOf("jugué")),
-                s("Mi abuela siempre cocinaba los domingos.", "Моя бабуся завжди готувала по неділях.", listOf("cocinó")),
-                s("Hacía sol cuando llegamos.", "Світило сонце, коли ми приїхали.", listOf("hizo"),
+                s("De niño jugaba en el bosque.", "У дитинстві я грався в лісі.", listOf("jugar")),
+                s("Mi abuela siempre cocinaba los domingos.", "Моя бабуся завжди готувала по неділях.", listOf("cocinar")),
+                s("Hacía sol cuando llegamos.", "Світило сонце, коли ми приїхали.", listOf("hacer"),
                     listOf("Cuando llegamos hacía sol.")),
-                s("Antes teníamos un perro.", "Раніше в нас був собака.", listOf("tuvimos"),
+                s("Antes teníamos un perro.", "Раніше в нас був собака.", listOf("tener"),
                     listOf("Teníamos un perro antes.")),
             ),
             listOf(
